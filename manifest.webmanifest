@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "Breaking Beat · 续命节拍",
+  "short_name": "Breaking Beat",
+  "description": "打破久坐，跟着节拍续命一分钟。 Break bad posture. Hit the beat.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#191431",
+  "background_color": "#191431",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
