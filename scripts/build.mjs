@@ -9,8 +9,9 @@ import {brand,coaches} from '../src/brand.js'
 import {restoreAssets} from './restore-assets.mjs'
 restoreAssets()
 const read=p=>fs.readFileSync(p,'utf8'),base=p=>fs.readFileSync('assets/'+p).toString('base64')
+const webOnly=process.argv.includes('--web-only')
 // Keep private npm metadata consistent with the name and version shown by Orca.
-for(const path of ['package.json','package-lock.json']){
+if(!webOnly)for(const path of ['package.json','package-lock.json']){
  const pkg=JSON.parse(read(path))
  for(const root of [pkg,pkg.packages?.['']].filter(Boolean)){
   root.name=brand.pluginId;root.version=brand.version
@@ -19,7 +20,7 @@ for(const path of ['package.json','package-lock.json']){
  if(json!==read(path))fs.writeFileSync(path,json)
 }
 const dir='release/plugin',web='release/web'
-for(const path of [dir,web,'proof'])fs.mkdirSync(path,{recursive:true})
+for(const path of webOnly?[web]:[dir,web,'proof'])fs.mkdirSync(path,{recursive:true})
 const template=(s,escape)=>s.replace(/{{(\w+)}}/g,(_,k)=>escape(brand[k]))
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
 const page=template(read('src/index.html'),escape).replace('/*STYLE*/',()=>read('src/style.css'))
@@ -49,17 +50,19 @@ const webHead=[
  tags('name','twitter:',{card:'summary_large_image',...social})
 ].join('\n')
 function html(assets){
- const doc=assets.web?page.replace(/<meta name="description"[^>]*><!--WEB-->/,webHead):page.replace('<!--WEB-->','')
+ const doc=assets.web?page.replace('<!--INTRO-->',template(read('src/intro.html'),escape)).replace(/<meta name="description"[^>]*><!--WEB-->/,webHead):page.replace('<!--WEB-->','').replace('<!--INTRO-->','')
  return doc.replace('/*CODE*/',()=>('const ASSETS='+JSON.stringify(assets)+';'+raw).replace(/<\/script/gi,'<\\/script'))+license
 }
 const backgrounds=STUDIOS.map(({asset})=>'stage-'+asset+'.webp')
 const shared={portraits:coaches.map(({modelKey})=>'data:image/webp;base64,'+base('coach-'+modelKey+'.webp')),models:coaches.map(({modelKey})=>base(modelKey+'.glb')),images:backgrounds.map(n=>'data:image/webp;base64,'+base(n))}
-const files=TRACKS.map(({id})=>id+'.mp3'),songs=files.map(base),lobby=base('lobby-bgm.mp3')
-fs.writeFileSync('release/index.html',html({...shared,lobby,songs}))
-fs.writeFileSync(dir+'/panel.html',html({...shared,lobby:'',songs:[]}))
-fs.writeFileSync(dir+'/lobby-bgm.js','ASSETS.lobby='+JSON.stringify(lobby))
-songs.forEach((b,i)=>fs.writeFileSync(dir+'/track-'+i+'.js','ASSETS.songs['+i+']="'+b+'"'))
-
+const files=TRACKS.map(({id})=>id+'.mp3')
+if(!webOnly){
+ const songs=files.map(base),lobby=base('lobby-bgm.mp3')
+ fs.writeFileSync('release/index.html',html({...shared,lobby,songs}))
+ fs.writeFileSync(dir+'/panel.html',html({...shared,lobby:'',songs:[]}))
+ fs.writeFileSync(dir+'/lobby-bgm.js','ASSETS.lobby='+JSON.stringify(lobby))
+ songs.forEach((b,i)=>fs.writeFileSync(dir+'/track-'+i+'.js','ASSETS.songs['+i+']="'+b+'"'))
+}
 fs.mkdirSync(web+'/audio',{recursive:true})
 for(const file of files){
  fs.copyFileSync('assets/'+file,web+'/audio/'+file)
@@ -67,19 +70,21 @@ for(const file of files){
 }
 const portraits=coaches.map(({modelKey})=>'coach-'+modelKey+'.webp')
 for(const file of [...backgrounds,...portraits,'lobby-bgm.mp3'])fs.copyFileSync('assets/'+file,web+'/'+file)
-fs.writeFileSync(web+'/index.html',html({web:true,portraits,models:shared.models,images:backgrounds,songs:files.map(f=>'audio/'+f),lobby:'lobby-bgm.mp3'}))
-fs.copyFileSync('LICENSE',dir+'/LICENSE')
-// A patch release can reuse the approved screenshots instead of resampling animation frames.
-if(process.env.RELEASE_ARTWORK_DIR){
- fs.mkdirSync(dir+'/assets',{recursive:true})
- for(const name of ['cover.jpg','icon.png','shot-home.jpg','shot-workout-en.jpg','shot-workout-zh.jpg','shot-rhythm.jpg']){
-  fs.copyFileSync(process.env.RELEASE_ARTWORK_DIR+'/'+name,dir+'/assets/'+name)
- }
-}else await storeMedia(dir)
+fs.writeFileSync(web+'/index.html',html({web:true,site:{author:'@lonelymoon87'},portraits,models:shared.models,images:backgrounds,songs:files.map(f=>'audio/'+f),lobby:'lobby-bgm.mp3'}))
+if(!webOnly){
+ fs.copyFileSync('LICENSE',dir+'/LICENSE')
+ // A patch release can reuse the approved screenshots instead of resampling animation frames.
+ if(process.env.RELEASE_ARTWORK_DIR){
+  fs.mkdirSync(dir+'/assets',{recursive:true})
+  for(const name of ['cover.jpg','icon.png','shot-home.jpg','shot-workout-en.jpg','shot-workout-zh.jpg','shot-rhythm.jpg']){
+   fs.copyFileSync(process.env.RELEASE_ARTWORK_DIR+'/'+name,dir+'/assets/'+name)
+  }
+ }else await storeMedia(dir)
+}
 fs.writeFileSync(web+'/CNAME',domain+'\n')
 fs.writeFileSync(web+'/.nojekyll','')
 // Chrome captures animated scenes. Prefer the frozen release artwork when available.
-const artwork=dir+'/assets/'
+const artwork=(webOnly&&fs.existsSync('plugin/assets')?'plugin':dir)+'/assets/'
 fs.copyFileSync(artwork+'cover.jpg',web+'/og-cover.jpg')
 const icons=[]
 for(const size of [192,512]){
@@ -90,20 +95,22 @@ for(const size of [192,512]){
 const {zhName,enName,taglineZh,taglineEn,pluginId}=brand
 const manifest={id:'./',name:enName+' · '+zhName,short_name:enName,description:taglineZh+' '+taglineEn,lang:'en',start_url:'./',scope:'./',display:'standalone',theme_color:'#191431',background_color:'#191431',icons}
 fs.writeFileSync(web+'/manifest.webmanifest',JSON.stringify(manifest,null,2))
-const plugin=JSON.parse(template(read('src/orca-plugin.template.json'),s=>JSON.stringify(s).slice(1,-1)))
-fs.writeFileSync(dir+'/orca-plugin.json',JSON.stringify(plugin,null,2))
-for(const op of ['validate','inspect']){
- const reply=execFileSync('orca',['plugin',op,dir,'--json'],{encoding:'utf8'})
- fs.writeFileSync('proof/'+op+'.json',reply)
- const {result}=JSON.parse(reply)
- if(!result.valid||result.errors.length)throw Error(JSON.stringify(result.errors))
- if(op==='inspect'){
-  const {execution,capabilities}=result.plugin.grants
-  if(execution!=='sandboxed-ui'||capabilities.map(c=>c.kind).sort().join()!=='agent:read,storage:own')throw Error('unexpected grants')
-  if(result.plugin.pluginKey!=='local.'+pluginId||!result.contentHash?.match(/^[0-9a-f]{64}$/))throw Error('plugin key/hash')
-  const sha=execFileSync('/usr/bin/shasum',['-a','256',...fs.readdirSync(dir,{recursive:true}).filter(n=>fs.statSync(dir+'/'+n).isFile()).sort()],{cwd:dir,encoding:'utf8'})
-  const installer=template(read('scripts/installer.zsh'),s=>s.replaceAll("'","'\\''"))
-  fs.writeFileSync('release/安装并打开.command',installer.replaceAll('HASH_VALUE',result.contentHash).replace('SHA_TABLE',sha.trim()),{mode:0o755})
-  console.log(result.contentHash,result.totalBytes)
+if(!webOnly){
+ const plugin=JSON.parse(template(read('src/orca-plugin.template.json'),s=>JSON.stringify(s).slice(1,-1)))
+ fs.writeFileSync(dir+'/orca-plugin.json',JSON.stringify(plugin,null,2))
+ for(const op of ['validate','inspect']){
+  const reply=execFileSync('orca',['plugin',op,dir,'--json'],{encoding:'utf8'})
+  fs.writeFileSync('proof/'+op+'.json',reply)
+  const {result}=JSON.parse(reply)
+  if(!result.valid||result.errors.length)throw Error(JSON.stringify(result.errors))
+  if(op==='inspect'){
+   const {execution,capabilities}=result.plugin.grants
+   if(execution!=='sandboxed-ui'||capabilities.map(c=>c.kind).sort().join()!=='agent:read,storage:own')throw Error('unexpected grants')
+   if(result.plugin.pluginKey!=='local.'+pluginId||!result.contentHash?.match(/^[0-9a-f]{64}$/))throw Error('plugin key/hash')
+   const sha=execFileSync('/usr/bin/shasum',['-a','256',...fs.readdirSync(dir,{recursive:true}).filter(n=>fs.statSync(dir+'/'+n).isFile()).sort()],{cwd:dir,encoding:'utf8'})
+   const installer=template(read('scripts/installer.zsh'),s=>s.replaceAll("'","'\\''"))
+   fs.writeFileSync('release/安装并打开.command',installer.replaceAll('HASH_VALUE',result.contentHash).replace('SHA_TABLE',sha.trim()),{mode:0o755})
+   console.log(result.contentHash,result.totalBytes)
+  }
  }
 }

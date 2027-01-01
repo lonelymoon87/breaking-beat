@@ -108,8 +108,9 @@ test('试听播放 · 插件 A/B 切换、真实拍点及频谱、静音增益�
  await p.waitForFunction(()=>beat.sound.preview.sample().progress>.04)
  const sample=await p.evaluate(()=>{
   const {beat:phase,bins}=beat.sound.preview.sample()
+  const button=document.querySelector('[data-preview="13"]'),arc=button.querySelector('.sweep')
   return {phase,pose:beat.probe().beat,peak:Math.max(...bins),time:clipClock.currentTime-sources.at(-1).at,
-   progress:document.querySelector('[data-preview="13"]').style.getPropertyValue('--progress')}
+   progress:arc?1-arc.getAttribute('stroke-dashoffset')/100:button.style.getPropertyValue('--progress')}
  })
  assert.ok(Math.abs(sample.phase-16-sample.time*grid[13].bpm/60)<.01&&Math.abs(sample.pose-sample.phase)<.1)
  assert.ok(sample.peak>0&&parseFloat(sample.progress)>0)

@@ -1,9 +1,9 @@
 // Web serves binary media. The sandbox instead loads sibling scripts, and
 // the self-contained edition already has every payload in memory.
-export async function audioBytes(assets,id){
+export async function audioBytes(assets,id,signal){
  const lobby=id==='lobby',get=()=>lobby?assets.lobby:assets.songs[id]
  if(assets.web){
-  const response=await fetch(get())
+  const response=await fetch(get(),{signal})
   if(!response.ok)throw Error('Audio HTTP '+response.status)
   return response.arrayBuffer()
  }

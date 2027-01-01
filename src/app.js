@@ -90,6 +90,7 @@ const info=()=>data[selectedId(p)],routine=()=>routines[slot()]
 const label=(a,b='')=>'<div class="label">'+a+'<em>'+b+'</em></div>'
 const btn=(id,name,cls='')=>'<button id="'+id+'" class="'+cls+'">'+name+'</button>'
 const choices=(k,list,values=list.map((_,i)=>i),extra='')=>'<div class="choices '+extra+'">'+list.map((n,i)=>'<button data-k="'+k+'" value="'+values[i]+'" class="'+(p[k]===values[i]?'active':'')+'" '+(extra?' style="background-image:url('+ASSETS.images[values[i]]+')!important"':'')+'>'+n+'</button>').join('')+'</div>'
+const intro=$('intro')
 const listen=sound.preview
 const listenLabel=on=>on?tr('停止试听','Stop preview'):tr('试听','Preview')
 function songPicker(){
@@ -98,18 +99,20 @@ function songPicker(){
   const track=TRACKS[id],title=catalogLabel(track),hint=listenLabel(false)
   return `<div class="song">
    <button data-k="song" value="${id}" aria-pressed="${info().id===id}"><b>${title}</b><small>${tr(track.styleZh,track.styleEn)} · ${Math.round(data[id].bpm)} BPM</small></button>
-   <button data-preview="${id}" aria-label="${hint} ${title}" title="${hint}" aria-pressed="false">▶</button>
+   <button data-preview="${id}" aria-label="${hint} ${title}" title="${hint}" aria-pressed="false" data-state="idle"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle class="sweep" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><span>▶</span></button>
   </div>`
  }).join('')+'</div>'
 }
 function listenButtons(){
  for(const button of document.querySelectorAll('[data-preview]')){
   const id=+button.dataset.preview,on=listen.id===id
-  button.title=listenLabel(on)
+  const loading=on&&!listen.live
+  button.dataset.state=loading?'loading':on?'playing':'idle'
+  button.title=loading?tr('取消加载','Cancel loading'):listenLabel(on)
   button.setAttribute('aria-label',button.title+' '+songTitle(id))
   button.setAttribute('aria-pressed',String(on))
-  button.textContent=on?'■':'▶'
-  button.style.removeProperty('--progress')
+  button.lastChild.textContent=loading?'×':on?'■':'▶'
+  button.querySelector('.sweep').setAttribute('stroke-dashoffset',loading?68:100)
  }
 }
 function endPreview(failed=false){
@@ -126,7 +129,7 @@ function togglePreview(id){
  if(listen.id===id)return endPreview()
  p.tracksBySlot[slot()]=id
  $('toast').hidden=true
- listen.start(info(),p,endPreview)
+ listen.start(info(),p,endPreview,listenButtons)
  p.muted=false
  levels();save();musicButton()
  for(const el of document.querySelectorAll('[data-k=song]'))el.setAttribute('aria-pressed',String(+el.value===id))
@@ -184,6 +187,7 @@ function musicButton(){
  el.setAttribute('aria-label',el.title)
 }
 function lobby(fade){
+ if(intro?.isConnected)return
  if(listen.id!==null||!waitingRoom()||document.hidden||away||!p.lobby||!p.volume||p.muted&&!sound.lobby.live)sound.lobby.stop()
  else sound.lobby.start(p.volume,fade)
  musicButton()
@@ -247,12 +251,13 @@ function render(next=view){
   content=stylePanel()
  }else if(view==='settings'){
   const toggle=(id,title,on)=>'<button class="toggle" id="'+id+'" role="switch" aria-checked="'+on+'">'+title+'<em>'+ (on?tr('已开启','On'):tr('已关闭','Off'))+'</em></button>'
-  const feedback=ASSETS.web&&brand.feedbackUrl.startsWith('https://')?'<a id="feedback" target="_blank" rel="noopener noreferrer">'+tr('移动端 / 微信群体验反馈 ↗','Mobile / WeChat feedback ↗')+'</a>':''
+  const feedback=ASSETS.site&&brand.feedbackUrl.startsWith('https://')?'<a id="feedback" target="_blank" rel="noopener noreferrer">'+tr('移动端 / 微信群体验反馈 ↗','Mobile / WeChat feedback ↗')+'</a>':''
   content='<div class="split"><strong>语言 / Language</strong>'+choices('lang',['中文','English'],['zh','en'])+'</div>'+
    ['volume','click','offset'].map((k,i)=>label([tr('音乐音量','Music Volume'),tr('节拍提示音','Beat Cue Volume'),tr('按键延迟补偿（毫秒）','Input offset · ms')][i],'<span id="v'+k+'">'+p[k]+'</span>'+(i<2?'%':''))+`<input type="range" aria-label="${k}" data-range="${k}" min="${i===2?-150:0}" max="${i===2?150:100}" value="${p[k]}">`).join('')+
    toggle('toggleMute',tr('全局静音','Mute all'),p.muted)+toggle('toggleLobby',tr('背景音乐','Background Music'),p.lobby)+(native?label(tr('Agent 提醒间隔','Agent reminder interval'))+choices('cooldown',tr(['15 分钟','30 分钟','60 分钟','关闭'],['15 min','30 min','60 min','Off']),[15,30,60,0])+'<small class="quiet">'+tr('忙碌满 20 秒提醒，当日满 3 局自动静音','After 20 seconds of work. Silent after 3 sessions today.')+'</small>':'')+feedback+
    '<p class="metric">'+tr('量力而行，感到不适请停下。记录只保存在本机。','Move at your own pace. Stop if it hurts. Your data stays on this device.')+'</p>'+
-   '<div class="links">'+btn('reset',tr('清空本地记录','Reset Local Data'))+btn('close',tr('完成','Done'),'active')+'</div>'
+   '<div class="links">'+btn('reset',tr('清空本地记录','Reset Local Data'))+btn('close',tr('完成','Done'),'active')+'</div>'+
+   (ASSETS.site?'<a id="openSource" href="'+brand.repoUrl+'" target="_blank" rel="noopener noreferrer">'+tr('开源项目','Open Source')+' · MIT · GitHub '+ASSETS.site.author+'</a>':'')
  }else if(view==='confirm'){
   content='<h2>'+tr('清空本地记录？','Reset local data?')+'</h2><p class="metric">'+tr('锻炼历史、统计、打卡记录、个人最佳成绩和设置都会被清除，无法恢复。','This permanently deletes your history, stats, check-ins, scores and settings.')+'</p><div class="links">'+btn('cancelReset',tr('取消','Cancel'))+btn('confirmReset',tr('确认清空','Reset now'))+'</div>'
  }else if(view==='practice'||view==='pause'){
@@ -485,6 +490,7 @@ function input(down,key,source){
 // Mouse activation starts on down, touch/pen activation may only arrive on
 // release. Keep listening through rejected resumes and later interruptions.
 function unlockLobby(e){
+ if(intro?.isConnected)return
  if(!waitingRoom()||listen.id!==null||p.muted||!p.lobby||!p.volume||sound.lobby.live)return
  if(e.type==='keydown'){
   if(e.code==='KeyM'||e.repeat)return
@@ -519,7 +525,7 @@ const keyboard=(e,down)=>{
   if(!e.repeat)input(down,key,e.code)
   return
  }
- if(!$('loading').hidden||!down||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+ if(intro?.isConnected||!$('loading').hidden||!down||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
  if(e.code==='KeyM'&&!e.target.closest?.('[data-range],select,textarea,[contenteditable]'))return toggleMute()
  if(e.code==='Escape'){
   if(!$('quick').hidden)return mixer(false)
@@ -632,7 +638,7 @@ function frame(ms){
  }
  const clip=!playing&&listen.sample()
  const waiting=!playing&&(clip||sound.lobby.sample())
- if(clip)document.querySelector('[data-preview][aria-pressed=true]').style.setProperty('--progress',clip.progress+'turn')
+ if(clip)document.querySelector('[data-state=playing] .sweep').setAttribute('stroke-dashoffset',100*(1-clip.progress))
  if(!playing)musicButton()
  const beat=playing?(t-c.start)/c.step:waiting.beat
  q.bins=waiting.bins
@@ -655,7 +661,45 @@ function frame(ms){
  catch{safeStage();lastQuality=draw(p,beat,s,age,q)}
  pose=q;effects(q,p,beat,s)
 }
+async function prepareStage(){
+ try{draw=await deadline(stage($('world'),ASSETS.models),5000)}
+ catch{safeStage()}
+ requestAnimationFrame(frame)
+}
+async function prepareIntro(){
+ const wantsMusic=p.lobby&&!p.muted&&p.volume>0
+ const image=new Image()
+ image.src=ASSETS.images[theme()]
+ let completed=0
+ const tasks=[prepareStage(),deadline(image.decode(),12000)]
+ if(wantsMusic)tasks.push(sound.lobby.preload())
+ await Promise.allSettled(tasks.map(task=>task.finally(()=>{
+  $('introRing').setAttribute('stroke-dashoffset',100*(1-++completed/tasks.length))
+ })))
+ function enter(muted){
+  if(intro.classList.contains('leaving'))return
+  if(muted){p.muted=true;levels();save().catch(()=>{})}
+  // Invoke resume on the original click stack, before the curtain fades.
+  else if(wantsMusic&&!document.hidden)sound.lobby.start(p.volume,.025)
+  $('loading').hidden=true
+  intro.classList.add('leaving')
+  setTimeout(()=>{
+   intro.remove()
+   if(sound.lobby.live&&(away||document.hidden))sound.lobby.stop()
+  },260)
+ }
+ if(!wantsMusic||sound.lobby.running)return enter(false)
+ $('introActions').hidden=false
+ $('introStatus').hidden=true
+ intro.classList.add('ready')
+ $('introCard').onclick=e=>enter(!!e.target.closest('#enterMuted'))
+ $('enterSound').focus({preventScroll:true})
+}
 async function init(){
+ if(intro){
+  intro.oncancel=e=>e.preventDefault()
+  intro.showModal()
+ }
  try{
   const saved=host?(await deadline(host.call('storage.get',{key}),1600)).value:JSON.parse(localStorage.getItem(key))
   if(saved){
@@ -684,8 +728,8 @@ async function init(){
   if($('daily').dataset.day!==daily().key)$('daily').outerHTML=todayButton()
   syncInvite()
  },1000)
- try{draw=await deadline(stage($('world'),ASSETS.models),5000)}
- catch{safeStage()}
- $('loading').hidden=true;syncInvite();requestAnimationFrame(frame)
+ if(intro)return prepareIntro()
+ await prepareStage()
+ $('loading').hidden=true;syncInvite()
 }
 window.beat={p,sound,probe:()=>pose&&({beat:pose.beat,joints:pose.joints,bones:pose.sample?.(),x:pose.x,y:pose.y,height:pose.height}),get state(){return {view,c,round,quality:lastQuality,loop,completed}},ready:init()}

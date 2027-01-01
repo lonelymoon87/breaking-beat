@@ -1,10 +1,11 @@
 // A request owns the preview slot from the click through decode and playback.
 // Retired requests must never start a source or bring back the lobby.
-export function songPreview(context,load,lobby){
+export function songPreview(context,load,lobby,cached){
  const duration=12,bins=new Uint8Array(128)
- let revision=0,id=null,active
+ let revision=0,id=null,active,pending
  function stop(){
   revision++;id=null
+  pending?.abort();pending=null
   if(!active)return
   const {source,analyser,at}=active
   active=null
@@ -15,7 +16,7 @@ export function songPreview(context,load,lobby){
  function levels(p){
   if(active)active.output.gain.value=p.muted?0:.74*p.volume/100
  }
- async function start(info,p,done){
+ async function start(info,p,done,playing){
   stop()
   const request=revision
   id=info.id
@@ -24,8 +25,10 @@ export function songPreview(context,load,lobby){
    done(failed)
   }
   try{
-   const [buffer]=await Promise.all([load(info),lobby.stop(.175)])
+   pending=new AbortController()
+   const [buffer]=await Promise.all([load(info,pending),lobby.stop(cached(info.id)?.015:.175)])
    if(request!==revision)return
+   pending=null
    const ctx=context()
    if(!buffer||ctx.state!=='running')return finish(true)
    const source=ctx.createBufferSource(),envelope=ctx.createGain()
@@ -42,6 +45,7 @@ export function songPreview(context,load,lobby){
    envelope.gain.linearRampToValueAtTime(0,at+duration)
    source.onended=()=>finish(false)
    source.start(at,offset,duration)
+   playing()
   }catch{finish(true)}
  }
  function sample(){

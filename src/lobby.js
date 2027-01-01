@@ -7,8 +7,16 @@ const wall=()=>performance.now()/1000
 export function lobbyAudio(context,assets){
  let output,muted=false,loading=false,buffer,active,intent,origin=wall(),stopping=Promise.resolve()
  const bins=new Uint8Array(128)
- async function decode(ctx){
-  return ctx.decodeAudioData(await audioBytes(assets,'lobby'))
+ async function preload(){
+  const ctx=context()
+  if(!buffer){
+   const controller=new AbortController()
+   const decode=audioBytes(assets,'lobby',controller.signal).then(bytes=>ctx.decodeAudioData(bytes))
+   buffer=deadline(decode,assets.web?12000:5000).catch(error=>{
+    controller.abort();buffer=null;throw error
+   })
+  }
+  return buffer
  }
  function stop(fade=.21){
   intent=null
@@ -53,8 +61,7 @@ export function lobbyAudio(context,assets){
    // A slow Web download is still useful. Share it across renders and let
    // stop() cancel playback without discarding the decoded buffer.
    loading=ctx.state==='running'
-   buffer??=(assets.web?decode(ctx):deadline(decode(ctx),5000)).catch(e=>{buffer=null;throw e})
-   const [,decoded]=await Promise.all([resume,buffer,stopping])
+   const [,decoded]=await Promise.all([resume,preload(),stopping])
    if(request!==intent||active||ctx.state!=='running'||!Number.isFinite(ctx.currentTime))return
    volume=request.volume
    fade=request.fade
@@ -88,5 +95,5 @@ export function lobbyAudio(context,assets){
   }
   return {beat:(t-grid.phase)*grid.bpm/60}
  }
- return {start,stop,sample,get loading(){return loading},mute(value){muted=value;if(output)output.gain.value=value?0:1},get live(){return active?.ctx.state==='running'}}
+ return {start,stop,sample,preload,get running(){try{return context().state==='running'}catch{return false}},get loading(){return loading},mute(value){muted=value;if(output)output.gain.value=value?0:1},get live(){return active?.ctx.state==='running'}}
 }

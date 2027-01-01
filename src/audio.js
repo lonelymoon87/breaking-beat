@@ -4,7 +4,8 @@ import {lobbyAudio} from './lobby.js'
 import {deadline} from './deadline.js'
 export function audio(assets){
  const {songs}=assets
- let ctx,cache,epoch,src,bus,music,cues,stopNodes=[]
+ const cache=new Map()
+ let ctx,epoch,src,bus,music,cues,stopNodes=[]
  const events=[]
  let mode='idle',anchor=0,at=0,retry,media,analyser
  const bins=new Uint8Array(128),clock=()=>performance.now()/1000
@@ -52,32 +53,27 @@ export function audio(assets){
  function stop(){silence();mode='idle';retry=null}
  const context=()=>ctx??=new AudioContext({latencyHint:'interactive',sampleRate:44100})
  const lobby=lobbyAudio(context,assets)
- const preview=songPreview(context,load,lobby)
+ const preview=songPreview(context,load,lobby,id=>cache.has(id))
  async function prepare(c){
   const quiet=lobby.stop()
   try{return await load(c.info)}finally{await quiet}
  }
- async function load(info){
+ async function load(info,controller=new AbortController()){
+  const {id}=info,{signal}=controller
   try{
-   context()
-   await deadline(ctx.resume(),900)
-   return await deadline(decode(info.id),assets.web?15000:4000)
+   if(context().state!=='running')await deadline(ctx.resume(),900)
+   if(signal.aborted)return null
+   if(cache.has(id))return cache.get(id)
+   const decode=audioBytes(assets,id,signal).then(bytes=>ctx.decodeAudioData(bytes))
+   const buffer=await deadline(decode,assets.web?15000:4000)
+   // Decoding itself cannot be aborted. Discard results from retired clicks.
+   if(signal.aborted)return null
+   cache.set(id,buffer)
+   return buffer
   }catch{
-   if(cache?.id===info.id&&!cache.buffer)cache=null
+   controller.abort()
    return null
   }
- }
- // Starting a workout while preview audio loads shares the same request.
- // A late decode cannot overwrite the latest selected track.
- function decode(id){
-  if(cache?.id===id)return cache.pending
-  const entry=cache={id}
-  entry.pending=audioBytes(assets,id).then(bytes=>ctx.decodeAudioData(bytes))
-   .then(buffer=>entry.buffer=buffer).catch(error=>{
-    if(cache===entry)cache=null
-    throw error
-   })
-  return entry.pending
  }
  function tone(when,f,d,v,to=f){
   if(!bus||mode!=='audio')return
@@ -146,7 +142,7 @@ export function audio(assets){
  }
  return {mute,lobby,preview,prepare,play,stop,now,displayTime,events,get mode(){return mode},
  spectrum(){analyser?.getByteFrequencyData(bins);return bins},
- switchChart(c,p){play(c,cache?.id===c.info.id?cache.buffer:null,Math.max(0,now()),p,c.stop,true)},feedback(grade,fever,release){
+ switchChart(c,p){play(c,cache.get(c.info.id),Math.max(0,now()),p,c.stop,true)},feedback(grade,fever,release){
   if(!bus)return
   const t=ctx.currentTime
   if(['WRONG','EARLY','BAD','MISS'].includes(grade))return tone(t,168,.14,.13,53)
