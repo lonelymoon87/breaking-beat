@@ -34,9 +34,23 @@ const raw=(await build({entryPoints:['src/app.js'],bundle:true,minify:true,write
  }
 }]})).outputFiles[0].text
 const license='<!--'+read('node_modules/three/LICENSE')+read('node_modules/meshoptimizer/LICENSE.md')+'-->'
+const domain='beat.lonelymoon.app',url='https://'+domain+'/'
+const title='Breaking Beat — 60-Second 3D Desk Rhythm Stretch Game'
+const description='Break bad posture while your AI agents run. Free 3D desk workout & 5-key rhythm game with coaches Cindy & James, 24 original tracks, desktop & mobile support, zero tracking.'
+const social={title,description,image:url+'og-cover.jpg','image:alt':'Breaking Beat 3D desk rhythm workout cover'}
+function tags(attribute,prefix,values){
+ return Object.entries(values).map(([key,value])=>`<meta ${attribute}="${prefix}${key}" content="${escape(value)}" />`).join('\n')
+}
+const webHead=[
+ '<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#191431">',
+ `<link rel="canonical" href="${url}" />`,
+ tags('name','',{description}),
+ tags('property','og:',{type:'website',site_name:'Breaking Beat',url,...social,'image:width':'1600','image:height':'1000'}),
+ tags('name','twitter:',{card:'summary_large_image',...social})
+].join('\n')
 function html(assets){
- const meta=assets.web?'<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#191431">':''
- return page.replace('<!--WEB-->',meta).replace('/*CODE*/',()=>('const ASSETS='+JSON.stringify(assets)+';'+raw).replace(/<\/script/gi,'<\\/script'))+license
+ const doc=assets.web?page.replace(/<meta name="description"[^>]*><!--WEB-->/,webHead):page.replace('<!--WEB-->','')
+ return doc.replace('/*CODE*/',()=>('const ASSETS='+JSON.stringify(assets)+';'+raw).replace(/<\/script/gi,'<\\/script'))+license
 }
 const backgrounds=STUDIOS.map(({asset})=>'stage-'+asset+'.webp')
 const shared={portraits:coaches.map(({modelKey})=>'data:image/webp;base64,'+base('coach-'+modelKey+'.webp')),models:coaches.map(({modelKey})=>base(modelKey+'.glb')),images:backgrounds.map(n=>'data:image/webp;base64,'+base(n))}
@@ -56,10 +70,15 @@ for(const file of [...backgrounds,...portraits,'lobby-bgm.mp3'])fs.copyFileSync(
 fs.writeFileSync(web+'/index.html',html({web:true,portraits,models:shared.models,images:backgrounds,songs:files.map(f=>'audio/'+f),lobby:'lobby-bgm.mp3'}))
 fs.copyFileSync('LICENSE',dir+'/LICENSE')
 await storeMedia(dir)
+fs.writeFileSync(web+'/CNAME',domain+'\n')
+fs.writeFileSync(web+'/.nojekyll','')
+// Chrome captures animated scenes. Prefer the frozen release artwork when available.
+const artwork=fs.existsSync('plugin/assets/cover.jpg')?'plugin/assets/':dir+'/assets/'
+fs.copyFileSync(artwork+'cover.jpg',web+'/og-cover.jpg')
 const icons=[]
 for(const size of [192,512]){
  const src='icon-'+size+'.png'
- await sharp(dir+'/assets/icon.png').resize(size).png({palette:true}).toFile(web+'/'+src)
+ await sharp(artwork+'icon.png').resize(size).png({palette:true}).toFile(web+'/'+src)
  icons.push({src,sizes:size+'x'+size,type:'image/png'})
 }
 const {zhName,enName,taglineZh,taglineEn,pluginId}=brand

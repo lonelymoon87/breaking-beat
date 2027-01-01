@@ -1,67 +1,131 @@
-# 续命节拍 · Breaking Beat
+<p align="center"><a href="README.md">English</a> | 简体中文</p>
+<h1 align="center">Breaking Beat · 续命节拍</h1>
+<p align="center"><strong>打破久坐，跟着节拍续命一分钟。</strong></p>
+<p align="center">
+  <a href="https://beat.lonelymoon.app/"><img src="https://img.shields.io/badge/Play_now-Browser-B6FA66?style=flat-square" alt="在线试玩"></a>
+  <a href="https://www.onorca.dev/plugins/lonelymoon87/breaking-beat"><img src="https://img.shields.io/badge/Orca-Listing_status-8173F3?style=flat-square" alt="Orca 插件状态"></a>
+  <a href="https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-47C7D9?style=flat-square" alt="Release v1.0.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-596579?style=flat-square" alt="MIT 开源协议"></a>
+</p>
 
-[English](README.md)
+[![日落露台上的 Cindy](plugin/assets/cover.jpg)](https://beat.lonelymoon.app/)
 
-![日落露台上，Cindy 等你一起开练](plugin/assets/cover.jpg)
+把测试交给 Agent，手一离开键盘，才发现自己又耸着肩敲了半天代码。[打开续命节拍](https://beat.lonelymoon.app/)，不用起身，跟着 3D 教练 Cindy 或 James 活动一分钟。
 
-**[在线试玩](https://lonelymoon87.github.io/breaking-beat/)** · [在 Orca 中打开](https://www.onorca.dev/plugins/lonelymoon87/breaking-beat) · [下载 v1.0.0](https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.0)
+## 实机演示
 
-等 Agent 跑任务的工夫，坐着也能松松肩、活动一下手腕。跟 Cindy 或 James 做一段拉伸，想挑战手速就切到五键音游。不用摄像头，免注册，零追踪。
+### 锻炼模式 · 双手离开键盘
 
-## 从哪儿开始
+倒数四拍，跟着教练出拳、收肘、举手。大字动作卡坐远了也看得清，换招前两拍就会提醒你。全程不用按键，不开摄像头，也不打分。
 
-- **Orca 1.4.324 及以上版本**　打开插件商店的「游戏」分类，搜索 **Breaking Beat**。也可以在[社区插件页](https://www.onorca.dev/plugins/lonelymoon87/breaking-beat)点 **Open in Orca**，核对权限后点「安装」。如果商店还搜不到，macOS 用户可以先下载本地安装包。
-- **电脑或手机浏览器**　[点这里直接玩](https://lonelymoon87.github.io/breaking-beat/)。选好曲子再按需加载。首页没声音时，轻点屏幕，或展开 **▾** 打开「背景音乐」。
-- **离线玩**　下载[离线单页](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.0/breaking-beat-1.0.0-offline.html)，用 Chrome 打开。音乐、教练和场景都在这一个文件里。
-- **macOS 本地安装**　将 Orca 装在「应用程序」里，解压 [Mac 安装包](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.0/breaking-beat-1.0.0-macOS.zip)。把 `plugin` 文件夹和 `安装并打开.command` 放在同一目录，双击后者。核对指纹和权限，输入 `INSTALL` 安装，输入其他内容即可取消。
+[![Cindy 在日落露台交替出拳，底部节拍轨道提前预告收肘](docs/media/demo-workout.gif)](https://beat.lonelymoon.app/)
 
-## 跟练还是打歌
+### 音游模式 · 五键打拍，挑战全连
 
-选把稳当的椅子，给手脚留出活动空间。动作做到舒服的幅度就好，感到不适请停下。
+同一套动作，切到音游就成了街机谱面。音符压线时按 **A W 空格 S D**，也可以用方向键加空格。手机上用两个拇指点五个打击垫。长条按住，看到「松」再松手。每个 PERFECT 攒一格能量，攒满 12 格进入 FEVER。
 
-**锻炼模式**　倒数四拍，跟着教练做就行。换招前两拍，屏幕会提示下一个动作。全程不计分，遇到跟不上的地方，暂停后可以分段重练或循环练习。跟完一整首记一次打卡，每天的目标是三次。
+[![霓虹天台上的 James 跟着鼓点出拳，连续打出 PERFECT，连击数和能量一起涨](docs/media/demo-rhythm.gif)](https://beat.lonelymoon.app/)
 
-**音游模式**　音符进入判定区时，按下对应的键。手机上用拇指轻点屏幕下方的五个打击垫。遇到长条就按住，看到「松」再抬起同一根手指。
+## 为什么是一分钟
 
-| 音符 | ← | ↑ | ● | ↓ | → |
-| --- | --- | --- | --- | --- | --- |
-| 按键 | ← 或 A | ↑ 或 W | 空格 | ↓ 或 S | → 或 D |
+等 Agent 改完代码，顺手点开一条消息，回过神来已经忘了刚才在想什么。一首歌有头有尾，刚好够松松肩、转转手腕。音乐一停，就回去看结果。
 
-每次 PERFECT 攒一格能量，满 12 格进入 FEVER。漏拍、按错、提前松手或连续空敲两次都会断连。打完看看战报，除了最高连击和单曲最佳成绩，还能找出哪个动作漏拍最多。
+- **先听再选。** 24 首原创曲目，每首都能一键试听 12 秒。想慢慢舒展，选慢速。想跟上密集的鼓点，最快有 116 BPM。哪个动作没跟上，还能单独循环练。
+- **给两位教练各搭一身。** Cindy 和 James 的衣服、头饰、手套可以分开保存。日落露台、暖阳阁楼、霓虹天台，三间演播室随时换。
+- **随时能停。** 按 **M** 或点喇叭全局静音，切到别的标签页会自动暂停。按 **Esc** 暂停或继续。
+- **让 Orca 提醒你。** Agent 忙起来，侧栏就能邀你练一分钟。任务先跑完了，屏幕上会有提示，跟练不会中断。
 
-按 **M** 静音或恢复声音，按 **Esc** 暂停、继续或关闭菜单。「设置」里可以切换语言、调整按键延迟补偿。「装扮」会分别记住两位教练的穿搭。
+## 界面一览
 
-## 24 首原创曲目
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="plugin/assets/shot-home.jpg" width="100%" alt="24 首歌，点一下就能试听"><br>24 首歌，点一下就能试听</td>
+    <td width="50%" align="center"><img src="plugin/assets/shot-workout-en.jpg" width="100%" alt="大字动作卡，提前两拍提醒换招"><br>大字动作卡，提前两拍提醒换招</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/media/shot-coach-style.jpg" width="100%" alt="挑教练、换装、选演播室"><br>挑教练、换装、选演播室</td>
+    <td width="50%" align="center"><img src="plugin/assets/shot-workout-zh.jpg" width="100%" alt="中文跟练，手部动作特写"><br>中文跟练，手部动作特写</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/media/shot-mobile-rhythm.jpg" width="240" alt="五个打击垫，双拇指就能玩"><br>五个打击垫，双拇指就能玩</td>
+    <td width="50%" align="center"><img src="docs/media/shot-orca-wait.jpg" width="240" alt="等 Agent 时，Orca 侧栏邀请你练一分钟"><br>等 Agent 时，Orca 侧栏邀请你练一分钟</td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/media/poster-en.png" width="100%" alt="英文跟练打卡 · 1080 × 1080"><br>英文跟练打卡 · 1080 × 1080</td>
+    <td width="50%" align="center"><img src="docs/media/poster-zh.png" width="100%" alt="中文音游战报 · 1080 × 1080"><br>中文音游战报 · 1080 × 1080</td>
+  </tr>
+</table>
 
-先选部位，再选节奏，每档都有两首歌。点 **▶** 试听 12 秒，点曲名只选歌、不播放。每首约 **59～99 秒**。「今日推荐」每天换一首，24 天轮完一遍。
+## 四个部位，24 首原创曲目
+
+每个部位有三档速度，每档两首歌，共用一套动作。一首歌约 59 到 99 秒。懒得挑就点「今日推荐」，24 首轮着来。
 
 | 部位 | 慢速舒展 | 标准跟练 | 快速挑战 |
 | --- | --- | --- | --- |
-| 肩颈 | 午后暖阳 / 清晨和弦 | 日落节拍 / 涩谷爵士 | 霓虹冲刺 / 霓虹舞池 |
-| 核心与盆底肌 | 静心呼吸 / 林间竖琴 | 核心律动 / 落日海岸 | 心跳加速 / 霓虹脉冲 |
-| 手臂与手腕 | 伸个懒腰 / 雨后琴声 | 自在摇摆 / 复古放克 | 活力出拳 / 街机派对 |
-| 腿部与脚踝 | 轻盈脚步 / 海风轻轻 | 踩着拍子 / 灵魂律动 | 高能踏步 / 热带舞步 |
+| 肩颈 | 76 BPM | 92 BPM | 104 BPM |
+| 核心与盆底肌 | 72 BPM | 96 BPM | 104 BPM |
+| 手臂与手腕 | 76 BPM | 96 BPM | 116 BPM |
+| 腿部与脚踝 | 80 BPM | 92 BPM | 104 BPM |
 
-## 隐私
+<details>
+<summary><strong>展开完整曲库，按部位、速度和曲风选歌</strong></summary>
 
-游戏没有广告和统计追踪，也不调用摄像头。成绩、偏好和打卡记录只保存在本机。进入「设置」点「清空本地记录」，即可删除当前版本的存档。在线版的托管服务会收到加载静态文件所需的常规请求。
+| 部位 | 速度 | 曲名 | 曲风 |
+| --- | --- | --- | --- |
+| 肩颈 | 慢速舒展 | 午后暖阳 | 木吉他 |
+| 肩颈 | 慢速舒展 | 清晨和弦 | 原声 |
+| 肩颈 | 标准跟练 | 日落节拍 | 律动 |
+| 肩颈 | 标准跟练 | 涩谷爵士 | 爵士 |
+| 肩颈 | 快速挑战 | 霓虹冲刺 | 放克 |
+| 肩颈 | 快速挑战 | 霓虹舞池 | 城市流行 |
+| 核心与盆底肌 | 慢速舒展 | 静心呼吸 | 氛围 |
+| 核心与盆底肌 | 慢速舒展 | 林间竖琴 | 竖琴 |
+| 核心与盆底肌 | 标准跟练 | 核心律动 | 电子 |
+| 核心与盆底肌 | 标准跟练 | 落日海岸 | 波萨 |
+| 核心与盆底肌 | 快速挑战 | 心跳加速 | 舞曲 |
+| 核心与盆底肌 | 快速挑战 | 霓虹脉冲 | 电子 |
+| 手臂与手腕 | 慢速舒展 | 伸个懒腰 | 轻音乐 |
+| 手臂与手腕 | 慢速舒展 | 雨后琴声 | 电钢 |
+| 手臂与手腕 | 标准跟练 | 自在摇摆 | 律动 |
+| 手臂与手腕 | 标准跟练 | 复古放克 | 放克 |
+| 手臂与手腕 | 快速挑战 | 活力出拳 | 迪斯科 |
+| 手臂与手腕 | 快速挑战 | 街机派对 | 电玩 |
+| 腿部与脚踝 | 慢速舒展 | 轻盈脚步 | 轻音乐 |
+| 腿部与脚踝 | 慢速舒展 | 海风轻轻 | 尤克里里 |
+| 腿部与脚踝 | 标准跟练 | 踩着拍子 | 律动 |
+| 腿部与脚踝 | 标准跟练 | 灵魂律动 | 灵魂乐 |
+| 腿部与脚踝 | 快速挑战 | 高能踏步 | 放克 |
+| 腿部与脚踝 | 快速挑战 | 热带舞步 | 热带舞曲 |
 
-Orca 沙箱面板通过 `storage:own` 保存记录，通过 `agent:read` 读取 Agent 状态，在你等待时提醒你活动一下。状态信息只留在内存中，提醒可在设置里关闭。网页版和离线单页都不读取 Agent 状态。
+</details>
 
-## 本地构建
+## 快速开始
 
-准备 Node.js 22.12 或更高版本、npm、Google Chrome 和 Orca CLI。跑测试还需要 FFmpeg。最后两步安装器检查和 ZIP 打包在 macOS 上执行。
+1. **浏览器直玩**　电脑或手机[点这里开玩](https://beat.lonelymoon.app/)。不用安装，也不用注册。选好部位和节奏，点「开始跟练」。浏览器拦住了声音，轻点一下页面就好。
+2. **Orca 插件**　在 Orca 1.4.324 或更高版本的插件商店「游戏」区搜索 **Breaking Beat**。[查看收录状态](https://www.onorca.dev/plugins/lonelymoon87/breaking-beat)。商店暂未收录 v1.0.0，macOS 用户可直接[下载安装包](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.0/breaking-beat-1.0.0-macOS.zip)。把 Orca 放在「应用程序」里，解压后让 `plugin` 文件夹和 `安装并打开.command` 留在同一目录。双击命令文件，核对指纹和权限后输入 `INSTALL`。
+3. **离线单文件**　下载 [breaking-beat-1.0.0-offline.html](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.0/breaking-beat-1.0.0-offline.html)，双击用 Chrome 打开。断网也能玩，24 首歌都在文件里。
+
+## 隐私与权限
+
+游戏在本机运行，分数、偏好和打卡记录都保存在本机。零追踪、零遥测，不用摄像头，没有云存档。网页版只请求静态资源，曲目按需加载。进入「设置」可以清除当前版本的本地数据。
+
+Orca 沙箱面板只申请两项权限。用 `storage:own` 保存自己的数据，用只读的 `agent:read` 获取任务状态。状态只留在内存里，活动提醒可以在设置中关闭。网页版和离线版都不读取 Agent 状态。
+
+## 本地开发
+
+教练模型在 Blender 里完成骨骼绑定和连续蒙皮，由 Three.js 渲染。教练动作、提示卡和音符共用 Web Audio 时钟，具体编排见[曲谱说明](docs/CHARTS.md)。
+
+准备 Node.js 22.12 或更高版本、npm、Chrome、Orca CLI 和 FFmpeg。
 
 ```sh
 npm ci
 npm run build
 npm test
-npm run installer
-npm run package
+python3 -m http.server 8080 --bind 127.0.0.1 --directory release/web
 ```
 
-构建时会从 [plugin/](plugin/) 恢复缺少的成品素材，不需要原始母带。离线单页、静态网站和 Orca 面板都生成在 `release/` 下。运行 `python3 -m http.server 8080 --bind 127.0.0.1 --directory release/web` 后，可在[本机浏览器](http://127.0.0.1:8080/)预览。另见[曲谱说明](docs/CHARTS.md)。
+打开[本地预览](http://127.0.0.1:8080/)。构建脚本会从 [plugin/](plugin/) 恢复缺少的素材，把静态网站、离线单页和 Orca 面板写入 `release/`。在 macOS 上可运行 `npm run installer` 检查安装器，运行 `npm run package` 生成压缩包。
 
-## 许可与致谢
+## 开源与素材
 
-代码采用 [MIT 协议](LICENSE)开源。24 首原创音频和品牌视觉随本项目免费分发。如改版后另行发布，请使用自己的名称与品牌标识。音乐和场景背景由 AI 辅助创作，第三方依赖的许可声明随 HTML 一并提供。
+代码采用 [MIT 协议](LICENSE)。原创录音和品牌视觉随游戏免费提供。换名发行时，请使用自己的名称和品牌设计。音乐与演播室背景制作使用了 AI 辅助，第三方许可声明随 HTML 一起分发。
