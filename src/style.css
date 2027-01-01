@@ -246,7 +246,7 @@ h1{font-size:clamp(21px,1.85vw,26px);line-height:1.28}
 #mute[aria-pressed=true]{background:#52223d;color:#ffd2df}
 #mix{border-radius:0 18px 18px 0;min-width:30px;padding:5px 9px;border-left:0;font-size:16px}
 #mix.unlock{color:#d5ff65;box-shadow:0 0 9px #d5ff6577}
-#mix.unlock::after{position:absolute;content:'▶';top:-3px;right:0;background:#d5ff65;color:#17152c;border-radius:50%;width:14px;font:900 10px/14px system-ui}
+#mix.unlock::after{position:absolute;content:attr(data-hint);top:-9px;right:0;background:#d5ff65;color:#17152c;border-radius:8px;padding:1px 5px;font:800 10px/13px system-ui}
 #quick{position:fixed;right:3.25%;top:74px;width:min(262px,90vw);padding:14px;background:#17142bf2;border:1px solid #eee5ff55;border-radius:18px;box-shadow:0 10px 36px #09062177;font-size:13px}
 #quick label{display:block}
 #quick output{float:right;color:#d5ff65}

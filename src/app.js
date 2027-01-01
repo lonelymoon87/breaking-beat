@@ -33,15 +33,11 @@ function mixer(open){
  if(open)$('toast').hidden=true
 }
 function levels(){
- const muted=p.muted,label=muted?tr('已静音','Muted'):tr('声音','Sound')
- const mute=$('mute')
- mute.firstChild.textContent=muted?'🔇':'🔊'
- mute.lastChild.textContent=label
- mute.title=label+' · M'
- mute.setAttribute('aria-label',mute.title)
+ const muted=p.muted,mute=$('mute')
  mute.setAttribute('aria-pressed',String(muted))
- $('mix').title=tr('音量调节','Quick volume')
- $('mix').setAttribute('aria-label',$('mix').title)
+ mute.lastChild.textContent=muted?tr('已静音','Muted'):tr('声音','Sound')
+ mute.title=(muted?tr('取消静音','Unmute'):tr('静音','Mute'))+' · M'
+ mute.setAttribute('aria-label',mute.title)
  for(const el of $('quick').querySelectorAll('input')){
   const k=el.dataset.level
   el.parentNode.firstChild.textContent=k==='volume'?tr('音乐音量','Music'):tr('提示音音量','Beat Cue')
@@ -157,14 +153,23 @@ function preview(){
 }
 function musicButton(){
  const el=$('lobby')
- const state=!p.lobby?'off':(!p.volume||p.muted)?'mute':!waitingRoom()||listen.id!==null||sound.lobby.live?'on':'unlock'
- if(el.dataset.state===state)return
- $('mix').classList.toggle('unlock',state==='unlock')
- el.lastChild.textContent=p.lobby?tr('开','On'):tr('关','Off')
+ const idle=waitingRoom()&&listen.id===null&&!document.hidden&&!away
+ const state=!p.lobby?'off':(!p.volume||p.muted)?'mute':!idle?'paused':
+  sound.lobby.live?'on':sound.lobby.loading?'loading':'unlock'
+ const mix=$('mix')
+ if(el.dataset.state===state&&mix.dataset.muted===String(p.muted))return
+ mix.dataset.muted=String(p.muted)
+ const pending=state==='unlock'||state==='loading'
+ $('mute').firstChild.textContent=p.muted?'🔇':pending?'🔈':'🔊'
+ mix.classList.toggle('unlock',pending)
+ mix.dataset.hint=state==='unlock'?tr('▶ 轻点播放','▶ Tap to play'):tr('加载中…','Loading…')
+ mix.title=state==='unlock'?tr('轻点页面播放背景音乐','Tap anywhere to play background music'):tr('音量调节','Quick volume')
+ mix.setAttribute('aria-label',mix.title)
+ el.lastChild.textContent=state==='unlock'?tr('点击播放','Play'):state==='loading'?'…':state==='paused'?tr('暂停','Paused'):p.lobby?tr('开','On'):tr('关','Off')
  el.dataset.state=state
- el.firstChild.textContent={off:'×',mute:'−',on:'♫',unlock:'▶'}[state]
+ el.firstChild.textContent={off:'×',mute:'−',on:'♫',paused:'Ⅱ',loading:'…',unlock:'▶'}[state]
  el.setAttribute('aria-pressed',String(p.lobby))
- el.title={off:tr('开启背景音乐','Enable Background Music'),mute:tr('背景音乐已静音','Background Music muted'),on:tr('关闭背景音乐','Disable Background Music'),unlock:tr('点击播放背景音乐','Play Background Music')}[state]
+ el.title={off:tr('开启背景音乐','Enable Background Music'),mute:tr('背景音乐已静音','Background Music muted'),on:tr('关闭背景音乐','Disable Background Music'),paused:tr('背景音乐已暂停','Background Music paused'),loading:tr('背景音乐加载中','Loading Background Music'),unlock:tr('点击播放背景音乐','Play Background Music')}[state]
  el.setAttribute('aria-label',el.title)
 }
 function lobby(fade){
@@ -415,9 +420,22 @@ function input(down,key,source){
  const t=sound.now()-p.offset/1000
  if(t>=sessionStart-hitWindow)round.input(t,down,key,source)
 }
+// Mouse activation starts on down, touch/pen activation may only arrive on
+// release. Keep listening through rejected resumes and later interruptions.
+function unlockLobby(e){
+ if(!waitingRoom()||listen.id!==null||p.muted||!p.lobby||!p.volume||sound.lobby.live)return
+ if(e.type==='keydown'){
+  if(e.code==='KeyM'||e.repeat)return
+ }else{
+  if(e.type==='pointerdown'&&e.pointerType!=='mouse'||e.type==='pointerup'&&e.pointerType==='mouse')return
+  if(e.target.closest?.('#lobby,#toggleLobby,#mute,#toggleMute,[data-preview],#start,#daily,#accept'))return
+ }
+ lobby()
+}
+for(const type of ['pointerdown','pointerup','touchend','click','keydown'])
+ document.addEventListener(type,unlockLobby,{capture:true,passive:true})
 document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('#quick,#mix'))mixer(false)
- if(waitingRoom()&&$('lobby').dataset.state==='unlock'&&!e.target.closest('#lobby,#mute,[data-preview]'))lobby()
  const el=e.target.closest('[data-pad]')
  if(!el||e.button!==0)return
  e.preventDefault()

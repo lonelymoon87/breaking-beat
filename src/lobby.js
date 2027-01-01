@@ -5,13 +5,14 @@ import {deadline} from './deadline.js'
 const duration=grid.samples/grid.rate, lead=grid.offset/grid.rate
 const wall=()=>performance.now()/1000
 export function lobbyAudio(context,assets){
- let output,muted=false,buffer,active,revision=0,origin=wall(),stopping=Promise.resolve()
+ let output,muted=false,loading=false,buffer,active,intent,origin=wall(),stopping=Promise.resolve()
  const bins=new Uint8Array(128)
  async function decode(ctx){
   return ctx.decodeAudioData(await audioBytes(assets,'lobby'))
  }
  function stop(fade=.21){
-  revision++
+  intent=null
+  loading=false
   if(!active)return stopping
   const {source,gain,ctx,epoch}=active
   const now=ctx.currentTime,end=now+fade
@@ -32,7 +33,10 @@ export function lobbyAudio(context,assets){
  }
  async function start(volume,fade=.6){
   if(!volume)return stop()
-  const request=++revision
+  // Multiple gesture events can race with a blocked autoplay attempt. Any
+  // successful resume may fulfil the same intent, until stop() retires it.
+  const request=intent??={}
+  Object.assign(request,{volume,fade})
   try{
    const ctx=context()
    if(active&&ctx.state==='running'){
@@ -42,13 +46,18 @@ export function lobbyAudio(context,assets){
     }
     return
    }
-   // Call resume inside the click event, even if autoplay is still pending.
-   const resume=ctx.resume()
-   if(assets.web)await resume
-   if(request!==revision)return
-   buffer??=deadline(decode(ctx),5000).catch(e=>{buffer=null;throw e})
+   // Retry synchronously in the gesture, even if autoplay's promise is still pending.
+   const resume=ctx.state==='running'?undefined:ctx.resume()
+   if(assets.web&&resume)await resume
+   if(request!==intent)return
+   // A slow Web download is still useful. Share it across renders and let
+   // stop() cancel playback without discarding the decoded buffer.
+   loading=ctx.state==='running'
+   buffer??=(assets.web?decode(ctx):deadline(decode(ctx),5000)).catch(e=>{buffer=null;throw e})
    const [,decoded]=await Promise.all([resume,buffer,stopping])
-   if(request!==revision||active||ctx.state!=='running'||!Number.isFinite(ctx.currentTime))return
+   if(request!==intent||active||ctx.state!=='running'||!Number.isFinite(ctx.currentTime))return
+   volume=request.volume
+   fade=request.fade
    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter()
    const analyser=ctx.createAnalyser(),gain=ctx.createGain()
    analyser.fftSize=256;analyser.smoothingTimeConstant=.86
@@ -66,6 +75,7 @@ export function lobbyAudio(context,assets){
    source.start(now,lead+elapsed%duration)
    active={source,analyser,gain,ctx,volume,epoch:now-elapsed}
   }catch{} // A denied resume is retried on the next gesture.
+  finally{if(request===intent)loading=false}
  }
  function sample(){
   let t=wall()-origin
@@ -78,5 +88,5 @@ export function lobbyAudio(context,assets){
   }
   return {beat:(t-grid.phase)*grid.bpm/60}
  }
- return {start,stop,sample,mute(value){muted=value;if(output)output.gain.value=value?0:1},get live(){return active?.ctx.state==='running'}}
+ return {start,stop,sample,get loading(){return loading},mute(value){muted=value;if(output)output.gain.value=value?0:1},get live(){return active?.ctx.state==='running'}}
 }

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import {once} from 'node:events'
 import {pathToFileURL} from 'node:url'
-import {chromium} from 'playwright'
+import {chromium,webkit} from 'playwright'
 import sharp from 'sharp'
 import {daily,Round} from '../src/engine.js'
 import {brand} from '../src/brand.js'
@@ -274,4 +274,158 @@ test('静态 Web · 首屏流量、单曲按需加载、手机与桌面帧率和
  assert.equal(server.listening,false)
  if(proof)await pair('15-web-mobile-pwa',...shots)
  fs.writeFileSync('proof/web-performance.json',JSON.stringify({rows,serverClosed:!server.listening},null,2))
+})
+
+// Tap the signal after the final gain, without changing the destination path.
+// Report the initial state from the page itself. Evaluating script via DevTools
+// before the first input can give the page transient user activation.
+function observeAudio(denyOnce){
+ const resume=AudioContext.prototype.resume,connect=AudioNode.prototype.connect
+ const start=AudioBufferSourceNode.prototype.start,samples=new Float32Array(2048)
+ let ctx,output,meter
+ const sources=new Set()
+ AudioContext.prototype.resume=function(){
+  ctx=this
+  if(denyOnce&&navigator.userActivation.isActive){
+   denyOnce=false
+   window.denied=true
+   return Promise.reject(new DOMException('blocked','NotAllowedError'))
+  }
+  return resume.call(this)
+ }
+ AudioNode.prototype.connect=function(dest,...args){
+  if(dest===this.context.destination){
+   output=this
+   meter=this.context.createAnalyser()
+   connect.call(this,meter)
+  }
+  return connect.call(this,dest,...args)
+ }
+ AudioBufferSourceNode.prototype.start=function(...args){
+  start.apply(this,args)
+  sources.add(this)
+  this.addEventListener('ended',()=>sources.delete(this))
+ }
+ window.audioProbe=()=>{
+  meter?.getFloatTimeDomainData(samples)
+  return {state:ctx?.state,ui:document.querySelector('#lobby').dataset.state,
+   gain:output?.gain?.value??null,loops:[...sources].filter(s=>s.loop&&s.buffer).length,
+   count:sources.size,peak:Math.max(...samples)}
+ }
+ window.addEventListener('load',async()=>{
+  await beat.ready
+  console.log('initial-audio '+JSON.stringify({...audioProbe(),activated:navigator.userActivation.hasBeenActive}))
+ })
+}
+async function restrictedWeb(t){
+ const browser=process.env.WEBKIT_AUDIO==='1'?await webkit.launch():
+  await chromium.launch({channel:'chrome',args:['--autoplay-policy=document-user-activation-required']})
+ t.after(()=>browser.close())
+ const {url,server}=await webServer([])
+ t.after(()=>{server.close();server.closeAllConnections()})
+ const errors=[]
+ t.after(()=>assert.deepEqual(errors,[]))
+ return async(denyOnce=false)=>{
+  const page=await browser.newPage({hasTouch:true})
+  page.setDefaultTimeout(10000)
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  await page.addInitScript(observeAudio,denyOnce)
+  const initial=page.waitForEvent('console',m=>m.text().startsWith('initial-audio '))
+  await page.goto(url+'index.html')
+  assert.deepEqual(JSON.parse((await initial).text().slice('initial-audio '.length)),
+   {state:'suspended',ui:'unlock',gain:null,loops:0,count:0,peak:0,activated:false})
+  return page
+ }
+}
+async function audible(page,mode='lobby'){
+ const sample=await page.waitForFunction(mode=>{
+  const a=audioProbe()
+  const playing=mode==='lobby'?a.loops===1&&a.gain>0&&a.ui==='on'&&beat.sound.lobby.live:
+   a.loops===0&&!beat.sound.lobby.live&&(mode==='preview'?beat.sound.preview.live:beat.sound.live)
+  return playing&&a.state==='running'&&a.count===1&&a.peak>.001&&a
+ },mode)
+ return sample.jsonValue()
+}
+test('Web 首访 · 单击、轻触与按键解锁，总线有声，静音和切屏保持互斥',async t=>{
+ const fresh=await restrictedWeb(t)
+ const p=await fresh()
+ await p.mouse.click(620,350)
+ t.diagnostic(JSON.stringify(await audible(p)))
+ await p.click('#mute')
+ await p.mouse.click(620,350)
+ await p.waitForFunction(()=>audioProbe().peak===0)
+ assert.deepEqual(await p.evaluate(()=>[beat.p.muted,audioProbe().gain,audioProbe().ui]),[true,0,'mute'])
+ await p.keyboard.press('m')
+ await audible(p)
+ const visibility=hidden=>p.evaluate(hidden=>{
+  if(hidden)Object.defineProperty(document,'hidden',{value:true,configurable:true})
+  else delete document.hidden
+  document.dispatchEvent(new Event('visibilitychange'))
+ },hidden)
+ await visibility(true)
+ await p.waitForFunction(()=>!beat.sound.lobby.live&&!audioProbe().count&&audioProbe().peak===0)
+ await visibility(false)
+ await audible(p)
+ await p.close()
+ for(const action of ['tap','key','card']){
+  const page=await fresh()
+  if(action==='tap')await page.touchscreen.tap(620,350)
+  if(action==='key')await page.keyboard.press('a')
+  if(action==='card')await page.click('[data-k=track][value="1"]')
+  t.diagnostic(action+' '+JSON.stringify(await audible(page)))
+  await page.close()
+ }
+})
+test('Web 首访 · 第一次恢复被拒后仍可重试，慢速背景音乐只下载并起播一次',async t=>{
+ const fresh=await restrictedWeb(t),p=await fresh(true)
+ let requests=0
+ await p.route('**/lobby-bgm.mp3',async route=>{
+  requests++
+  await new Promise(resolve=>setTimeout(resolve,5300))
+  await route.continue()
+ })
+ await p.keyboard.press('a')
+ assert.deepEqual(await p.evaluate(()=>[window.denied,audioProbe().state]),[true,'suspended'])
+ await p.mouse.click(620,350)
+ await p.waitForFunction(()=>audioProbe().ui==='loading')
+ await audible(p)
+ assert.equal(requests,1)
+})
+test('Web 首访 · 直接试听或开练时只有曲目出声',async t=>{
+ const fresh=await restrictedWeb(t)
+ for(const mode of ['preview','workout']){
+  const p=await fresh()
+  await p.click(mode==='preview'?'[data-preview="1"]':'#start')
+  await audible(p,mode)
+  if(mode==='preview'){
+   await p.click('[data-preview="1"]')
+   await audible(p)
+  }
+  await p.close()
+ }
+})
+
+test('Web 首访 · 背景音乐下载中主动静音，迟到的解码不能重启声音',async t=>{
+ const fresh=await restrictedWeb(t),p=await fresh()
+ await p.evaluate(()=>{
+  const decode=AudioContext.prototype.decodeAudioData
+  AudioContext.prototype.decodeAudioData=async function(...args){
+   const data=await decode.apply(this,args)
+   window.decoded=true
+   return data
+  }
+ })
+ let release
+ const held=new Promise(resolve=>release=resolve)
+ await p.route('**/lobby-bgm.mp3',async route=>{await held;await route.continue()})
+ await p.touchscreen.tap(620,350)
+ await p.waitForFunction(()=>audioProbe().ui==='loading')
+ await p.click('#mute')
+ release()
+ await p.waitForFunction(()=>window.decoded)
+ await p.mouse.click(620,350)
+ assert.deepEqual(await p.evaluate(()=>audioProbe()),{state:'running',ui:'mute',gain:null,loops:0,count:0,peak:0})
+ await p.keyboard.press('m')
+ await audible(p)
 })
