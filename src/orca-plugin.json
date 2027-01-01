@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 2,
+  "id": "{{pluginId}}",
+  "version": "{{version}}",
+  "name": "{{enName}} · {{zhName}}",
+  "description": "{{description}}",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.jpg",
+    "alt": "{{enName}} with Cindy in the sunset studio. {{taglineEn}}"
+  },
+  "screenshots": [
+    {
+      "path": "assets/shot-home.jpg",
+      "alt": "Cindy on the Sunset Terrace with a preview of Retro Funk playing.",
+      "caption": "Preview 12 seconds of any of the 24 tracks before you start."
+    },
+    {
+      "path": "assets/shot-workout-en.jpg",
+      "alt": "Cindy demonstrates an arm exercise with the next move shown two beats ahead.",
+      "caption": "Follow along from your chair. No keys, no score."
+    },
+    {
+      "path": "assets/shot-workout-zh.jpg",
+      "alt": "Chinese exercise cues with a close-up of Cindy's wrist movement.",
+      "caption": "Switch between Chinese and English in Settings."
+    },
+    {
+      "path": "assets/shot-rhythm.jpg",
+      "alt": "James in rhythm mode with score, combo counter and beat targets in a neon studio.",
+      "caption": "Chase a full combo with five keys or tap the pads on your phone."
+    }
+  ],
+  "repository": "{{repoUrl}}",
+  "execution": "sandboxed-ui",
+  "engines": {
+    "orca": ">=1.4.324"
+  },
+  "pluginApi": 1,
+  "capabilities": [
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "agent:read"
+    }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "game",
+        "title": "{{enName}}",
+        "icon": "flag",
+        "entry": "panel.html",
+        "whenHidden": "keep"
+      }
+    ]
+  }
+}

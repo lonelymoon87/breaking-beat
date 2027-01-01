@@ -1,0 +1,29 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/choreo.mjs && node scripts/build.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.mjs",
+    "proof": "node scripts/proof.mjs arms narrow && node scripts/proof.mjs rhythm ankle && node scripts/proof.mjs neck core fast && node scripts/comparisons.mjs",
+    "proof:launch": "LAUNCH_PROOF=1 node --test tests/launch.test.mjs",
+    "record": "node scripts/record.mjs && .tmp/venv/bin/python scripts/verify-sync.py",
+    "matrix": "node scripts/matrix.mjs",
+    "installer": "zsh scripts/install-check.zsh",
+    "package": "node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "meshoptimizer": "^1.0.1",
+    "playwright": "1.66.1",
+    "three": "0.188.0",
+    "sharp": "0.35.6"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1"
+  },
+  "name": "breaking-beat",
+  "version": "1.0.0"
+}
