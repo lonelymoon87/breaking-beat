@@ -52,7 +52,7 @@ export function rail(canvas,r,t,bins,start,change,loop){
   g.fillStyle=n%4?'#ffffff33':'#efddff80';g.fillRect(u,h*.2,n%4?1:3,h*.59)
   if(u>7&&u<w-7&&(c.game||!c.segments.some(s=>s.kind==='hold'&&s.startBeat+s.beats===n)))text(1+(n+4)%4,u,h*.754,h*.097,n%4?'#dbcff8':white)
  }
- const active=c.game,zone=active?'HIT ZONE':'BEAT'
+ const active=c.game,zone=active?tr('判定区','HIT ZONE'):tr('节拍','BEAT')
  const tw=Math.min(step-7,small?88:122),th=Math.min(h*.328,56),font=small?16:22
  g.shadowColor=mint;g.shadowBlur=14
  box(x-2,h*.17,4,h*.66,mint)
@@ -64,7 +64,7 @@ export function rail(canvas,r,t,bins,start,change,loop){
   g.shadowBlur=6+11*hot;g.shadowColor=col
   box(u-tw/2,y-th/2,tw,th,col,white,11);g.shadowBlur=0
   const label=end?cap.icon+' '+tr('松！','Release'):active?
-   (cap.letter==='SPACE'?(small?tr('● 拍','SPACE'):'SPACE'):cap.icon+' '+cap.letter):
+   (cap.letter==='SPACE'?(small?tr('● 拍','SPACE'):tr('空格','SPACE')):cap.icon+' '+cap.letter):
    symbol(s)+' '+(english?movements[s.code][1]:shortName(s))
   // Workout labels appear when the full tile enters the viewport.
   if(active||u>=tw/2&&u<=w-tw/2)text(label,u,y+1,active?Math.min(th*.63,small?22:30)+hot:font+hot,ink,tw-6)
@@ -121,7 +121,7 @@ export function rail(canvas,r,t,bins,start,change,loop){
  if(active&&r.last&&t-r.last.t<.57){
   const grade=r.last.grade
   const col=gradeColors[grade],age=clamp((t-r.last.t)/.57)
-  const name=english?grade:({BAD:'空敲',EARLY:'早松',WRONG:'错键'})[grade]||grade
+  const name=english?grade:({PERFECT:'完美',GREAT:'优秀',GOOD:'不错',MISS:'漏拍',BAD:'空敲',EARLY:'早松',WRONG:'错键'})[grade]||grade
   const label=(r.last.release?'✦ ':'')+name
   const size=Math.min(h*.155,small?18:25)
   const cx=x+Math.min(136,w*.25)

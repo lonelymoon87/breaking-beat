@@ -35,8 +35,8 @@ const raw=(await build({entryPoints:['src/app.js'],bundle:true,minify:true,write
 }]})).outputFiles[0].text
 const license='<!--'+read('node_modules/three/LICENSE')+read('node_modules/meshoptimizer/LICENSE.md')+'-->'
 const domain='beat.lonelymoon.app',url='https://'+domain+'/'
-const title='Breaking Beat — 60-Second 3D Desk Rhythm Stretch Game'
-const description='Break bad posture while your AI agents run. Free 3D desk workout & 5-key rhythm game with coaches Cindy & James, 24 original tracks, desktop & mobile support, zero tracking.'
+const title=brand.enName+' · '+brand.zhName+' '+brand.version
+const description=brand.taglineZh+'。 '+brand.taglineEn+' Free 3D desk workout & 5-key rhythm game with coaches Cindy & James, 24 original tracks, desktop & mobile support, zero tracking.'
 const social={title,description,image:url+'og-cover.jpg','image:alt':'Breaking Beat 3D desk rhythm workout cover'}
 function tags(attribute,prefix,values){
  return Object.entries(values).map(([key,value])=>`<meta ${attribute}="${prefix}${key}" content="${escape(value)}" />`).join('\n')
@@ -79,7 +79,7 @@ if(process.env.RELEASE_ARTWORK_DIR){
 fs.writeFileSync(web+'/CNAME',domain+'\n')
 fs.writeFileSync(web+'/.nojekyll','')
 // Chrome captures animated scenes. Prefer the frozen release artwork when available.
-const artwork=fs.existsSync('plugin/assets/cover.jpg')?'plugin/assets/':dir+'/assets/'
+const artwork=dir+'/assets/'
 fs.copyFileSync(artwork+'cover.jpg',web+'/og-cover.jpg')
 const icons=[]
 for(const size of [192,512]){

@@ -5,7 +5,8 @@ import {observeAgents} from './agents.js'
 import {motion,lobbyMotion,ease} from './motion.js'
 import {stage,fallback} from './stage.js'
 import {audio} from './audio.js'
-import {daily,lanes,bindings,hitWindow,display,chart,locate,Round,checkin,clamp} from './engine.js'
+import {emptyStats,migrate,record,statsPanel,backup,parseBackup,dateString} from './stats.js'
+import {daily,lanes,bindings,hitWindow,display,chart,locate,Round,clamp} from './engine.js'
 import bp from '../docs/choreo-blueprint.json'
 import data from '../charts/beats.json'
 import {badge} from './cues.js'
@@ -13,13 +14,21 @@ import {rail,effects,color} from './rhythm.js'
 import {deadline} from './deadline.js'
 import {poster} from './graphics.js'
 const $=id=>document.getElementById(id),host=window.orca?.host,key=brand.pluginId+'.preferences'
-const defaults=()=>({lang:systemLanguage(),manualLanguage:false,muted:false,track:0,tier:1,game:0,male:0,skin:0,suit:0,head:1,hands:1,shoes:0,halo:1,beatStyle:1,bg:3,lobby:true,volume:78,click:68,offset:0,tracksBySlot:{},unlocks:{},quests:{},looks:{},history:{},best:{},reviews:{},starDay:'',invite:true,lastInvite:0})
+const defaults=()=>({lang:systemLanguage(),manualLanguage:false,muted:false,track:0,tier:1,game:0,male:0,skin:0,suit:0,head:1,hands:1,shoes:0,halo:1,beatStyle:1,bg:3,lobby:true,volume:78,click:68,offset:0,tracksBySlot:{},unlocks:{},quests:{},looks:{},...emptyStats(),cooldown:30,best:{},reviews:{},starDay:'',invite:true,lastInvite:0})
 const p=defaults()
 let pose,focusAt=-Infinity
-let queue=Promise.resolve()
-const save=()=>{
- const value=structuredClone(p)
- queue=queue.then(()=>host?host.call('storage.set',{key,value}):localStorage.setItem(key,JSON.stringify(value))).catch(()=>{})
+let queue=Promise.resolve(),storageReady=false
+const save=(data=p)=>{
+ const value=structuredClone(data)
+ const write=queue.then(()=>{
+  if(!storageReady)throw Error('Unreadable preferences')
+  return host?host.call('storage.set',{key,value}):localStorage.setItem(key,JSON.stringify(value))
+ })
+ queue=write.catch(()=>{
+  $('toast').textContent=tr('无法保存，请检查本机存储空间。','Could not save. Check local storage.')
+  $('toast').hidden=false
+ })
+ return write
 }
 const sound=audio(ASSETS),routines=bp.routines
 let tiers,names
@@ -68,6 +77,8 @@ function language(){
  $('title').textContent=tr(brand.zhName,brand.enName)
  $('musicLabel').textContent=tr('背景音乐','Background Music')
  $('dress').textContent=tr('装扮','Style')
+ $('tagline').textContent=tr(brand.taglineZh,brand.taglineEn)
+ $('stats').textContent=tr('记录','Stats')
  $('config').textContent=tr('设置','Settings')
  $('pause').textContent=tr('暂停 Ⅱ','Pause Ⅱ')
  $('lobby').dataset.state=''
@@ -177,17 +188,18 @@ function lobby(fade){
  else sound.lobby.start(p.volume,fade)
  musicButton()
 }
-const native=typeof window.orca?.on==='function',cooldown=15*60*1000
+const native=typeof window.orca?.on==='function'
+let wholeRound=false
 let preparing=false,busy=0,busySince=0,inviting=false,finishedAgent=false
 function syncInvite(){
  if(!native)return
- const active=p.invite&&busy>0
+ const now=Date.now()
+ const active=p.invite&&busy>0&&now-busySince>=20000&&!(p.checkins[daily(new Date(now)).key]>=3)
  if(!active||view==='play')inviting=false
  const banner=$('invite')
  if(!banner||document.hidden||away||!$('loading').hidden)return
- const now=Date.now()
- if(active&&!inviting&&(!p.lastInvite||now-p.lastInvite>=cooldown||now<p.lastInvite)){
-  inviting=true;p.lastInvite=now;save()
+ if(active&&!inviting&&(!p.lastInvite||now-p.lastInvite>=p.cooldown*60000||now<p.lastInvite)){
+  inviting=true
  }
  banner.hidden=!inviting
  if(inviting)$('elapsed').textContent=busy+tr(' 个 Agent · ',busy===1?' agent · ':' agents · ')+Math.max(0,Math.floor((now-busySince)/1000))+tr(' 秒','s')
@@ -215,17 +227,20 @@ function render(next=view){
  $('background').style.backgroundImage='url('+ASSETS.images[theme()]+')'
  $('mode').textContent=p.game?tr('♫ 音游模式','♫ Rhythm'):tr('◉ 锻炼模式','◉ Workout')
  $('mode').hidden=view!=='home'&&(view!=='play'||loop>=0);$('dress').hidden=!['home','pause'].includes(view);$('coach').hidden=$('config').hidden=$('dress').hidden
+ $('stats').hidden=view!=='home'
  $('pause').hidden=view!=='play'
  pressed.clear();mixer(false);levels()
  lobby(listening?.4:undefined)
  let content=''
  if(view==='home'){
   const invite=native?'<div id="invite" hidden><strong>'+tr('趁 Agent 在忙，来动一分钟吧','Agent busy? Take a minute to move.')+'</strong><div><small id="elapsed"></small>'+btn('later',tr('稍后再说','Later'))+btn('accept',tr('开始','Start now'),'active')+'</div></div>':''
-  const fresh=!Object.keys(p.history).length&&!Object.keys(p.best).length
+  const fresh=!Object.keys(p.checkins).length&&!Object.keys(p.best).length
   const pick=daily().track
   content='<div class="eyebrow"></div><h1></h1>'+todayButton()+invite+'<div class="grid">'+names.map((n,i)=>`<button class="track ${fresh&&pick===i?'suggested':''} ${p.track===i?'active':''}" data-k="track" value="${i}"><i class="glyph" style="--chip:${['#c9b0ff','#ffa7a0','#9cf3e2','#ffda84'][i]}"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[i]}"/></svg></i><span>${n}<small>0${i+1}　${routines[i*3+p.tier].chartBeats} ${tr('拍','beats')}</small></span></button>`).join('')+'</div>'+
    label(tr('选择节奏 · 共 '+TRACKS.length+' 首','Tempo · '+TRACKS.length+' tracks'),'<span id="duration">'+durationLabel()+'</span>')+choices('tier',tiers)+songPicker()+preview()+btn('start',p.game?tr('开始挑战　↗','Start challenge ↗'):tr('开始跟练　↗','Start workout ↗'),fresh?'primary first':'primary')+
-   '<div class="links">'+btn('coaches',tr('教练','Coach'))+btn('styles',tr('装扮','Style'))+btn('practice',p.game?tr('操作说明','How to play'):tr('分段练习','Practice'))+'</div>'
+   '<div class="links">'+btn('coaches',tr('教练','Coach'))+btn('styles',tr('装扮','Style'))+btn('statsQuick',tr('记录','Stats'))+btn('practice',p.game?tr('操作说明','How to play'):tr('分段练习','Practice'))+'</div>'
+ }else if(view==='stats'){
+  content=statsPanel(p,names,songTitle)
  }else if(view==='coach'){
   content=coachPanel()
  }else if(view==='wardrobe'){
@@ -235,11 +250,11 @@ function render(next=view){
   const feedback=ASSETS.web&&brand.feedbackUrl.startsWith('https://')?'<a id="feedback" target="_blank" rel="noopener noreferrer">'+tr('移动端 / 微信群体验反馈 ↗','Mobile / WeChat feedback ↗')+'</a>':''
   content='<div class="split"><strong>语言 / Language</strong>'+choices('lang',['中文','English'],['zh','en'])+'</div>'+
    ['volume','click','offset'].map((k,i)=>label([tr('音乐音量','Music Volume'),tr('节拍提示音','Beat Cue Volume'),tr('按键延迟补偿（毫秒）','Input offset · ms')][i],'<span id="v'+k+'">'+p[k]+'</span>'+(i<2?'%':''))+`<input type="range" aria-label="${k}" data-range="${k}" min="${i===2?-150:0}" max="${i===2?150:100}" value="${p[k]}">`).join('')+
-   toggle('toggleMute',tr('全局静音','Mute all'),p.muted)+toggle('toggleLobby',tr('背景音乐','Background Music'),p.lobby)+(native?toggle('toggleInvite',tr('等 Agent 时提醒我活动','Break reminders while agents run'),p.invite):'')+feedback+
+   toggle('toggleMute',tr('全局静音','Mute all'),p.muted)+toggle('toggleLobby',tr('背景音乐','Background Music'),p.lobby)+(native?label(tr('Agent 提醒间隔','Agent reminder interval'))+choices('cooldown',tr(['15 分钟','30 分钟','60 分钟','关闭'],['15 min','30 min','60 min','Off']),[15,30,60,0])+'<small class="quiet">'+tr('忙碌满 20 秒提醒，当日满 3 局自动静音','After 20 seconds of work. Silent after 3 sessions today.')+'</small>':'')+feedback+
    '<p class="metric">'+tr('量力而行，感到不适请停下。记录只保存在本机。','Move at your own pace. Stop if it hurts. Your data stays on this device.')+'</p>'+
    '<div class="links">'+btn('reset',tr('清空本地记录','Reset Local Data'))+btn('close',tr('完成','Done'),'active')+'</div>'
  }else if(view==='confirm'){
-  content='<h2>'+tr('清空本地记录？','Reset local data?')+'</h2><p class="metric">'+tr('打卡记录、个人最佳成绩和设置都会被清除，无法恢复。','This permanently deletes your check-ins, scores and settings.')+'</p><div class="links">'+btn('cancelReset',tr('取消','Cancel'))+btn('confirmReset',tr('确认清空','Reset now'))+'</div>'
+  content='<h2>'+tr('清空本地记录？','Reset local data?')+'</h2><p class="metric">'+tr('锻炼历史、统计、打卡记录、个人最佳成绩和设置都会被清除，无法恢复。','This permanently deletes your history, stats, check-ins, scores and settings.')+'</p><div class="links">'+btn('cancelReset',tr('取消','Cancel'))+btn('confirmReset',tr('确认清空','Reset now'))+'</div>'
  }else if(view==='practice'||view==='pause'){
   const choose=paused?.i??0
   content='<h2>'+(paused?tr('已暂停 · ','Paused · ')+action(paused):p.game?tr('操作说明','How to play'):tr('选择练习段落','Practice a section'))+'</h2>'+preview()+
@@ -247,7 +262,7 @@ function render(next=view){
    '<div class="links">'+(!p.game?btn('loop',tr('循环所选段','Loop'))+btn('repeat',tr('重练本段','Practice')):btn('restart',tr('整首重开','Restart')))+'</div><br>'+btn('resume',paused?tr('继续','Resume'):tr('返回','Back'),'primary')+(paused?'<div class="links">'+btn('home',tr('退出本局','Exit'))+'</div>':'')
  }else if(view==='play'){
   content=`<div class="status"><div class="split"><span>${names[p.track]} · ${songTitle(info().id)}</span><em id="percent"></em></div><div class="strip">${c.segments.map(s=>`<i style="flex:${s.duration};--col:${{move:'#ac97ff',rest:'#7de6dd',hold:'#d3ff6b',pulse:'#ffae79'}[s.kind]}"></i>`).join('')}</div><small id="counter"></small></div>
-   <div id="pulse"><span>BEAT</span><b id="number"></b><div id="dots"><i></i><i></i><i></i><i></i></div></div>
+   <div id="pulse"><span>${tr('节拍','BEAT')}</span><b id="number"></b><div id="dots"><i></i><i></i><i></i><i></i></div></div>
    <div id="detail" hidden><canvas></canvas><strong></strong></div>
    <div id="count" hidden></div>
    <div class="cards">
@@ -258,7 +273,7 @@ function render(next=view){
    ${p.game?'<div id="arcade"><span id="combo"></span><b id="score"></b><small id="rank"></small></div>':''}
    <canvas id="rail"></canvas>
    ${p.game?`<div id="deck"><div id="pads">${lanes.map(([key,icon,letter,col],i)=>
-    `<button data-pad="${key}" style="--key:${col}" aria-label="${icon} ${letter}"><b>${icon}</b><strong>${letter}</strong><small>${tr(['左','上','拍','下','右'],['Left','Up','Tap','Down','Right'])[i]}</small></button>`).join('')}</div>
+    `<button data-pad="${key}" style="--key:${col}" aria-label="${icon} ${letter}"><b>${icon}</b><strong>${letter==='SPACE'?tr('空格',letter):letter}</strong><small>${tr(['左','上','拍','下','右'],['Left','Up','Tap','Down','Right'])[i]}</small></button>`).join('')}</div>
     <div id="padHint">${tr('方向键或 WASD · ● 按空格','Arrows or WASD · Space for ●')}</div></div>`:''}
    ${native?'<small id="agentDone" '+(finishedAgent?'':'hidden')+'>' +reminder()+'</small>':''}`
  }else if(view==='result'){
@@ -266,18 +281,20 @@ function render(next=view){
   const review=english?(p.game?'Personal best '+r.pb+(r.record?' · New record':'')+' · '+(r.worst?'Most misses '+r.worst[0]+' × '+r.worst[1]:r.full?'Full combo!':'Combo broken'):'Today '+(r.count||0)+' · Streak '+(r.streak||0)):p.game?'个人最佳 '+r.pb+(r.record?' · 新纪录':'')+' · '+(r.worst?'漏拍最多 '+r.worst[0]+' × '+r.worst[1]:r.full?'全连达成！':'连击中断'):'今日打卡 '+(r.count||0)+' · 连续 '+(r.streak||0)+' 天'
   content='<div class="result"><canvas id="poster" width="1080" height="1080" aria-label="'+review+(r.star?tr(' ★ 今日推荐已完成',' ★ Daily pick complete'):'')+' · '+coaches[p.male].name+' · '+songTitle(info().id)+'"></canvas><p>'+(finishedAgent?tr('<em>Agent 有新状态 · 去看看吧</em>','<em>Agent update · Ready to check in?</em>'):tr('每小时起身走动一次，让身体换个姿势。','Stand up and move around every hour.'))+'</p><div class="links">'+btn('home',tr('返回','Back'))+btn('save',tr('保存战报','Save recap'))+btn('restart',tr('再来一局','Play again'),p.game?'active':'')+(!p.game?btn('nextTrack',tr('换个部位','Next area'),'active'):'')+'</div></div>'
  }
- $('ui').innerHTML=['play','result'].includes(view)?content:'<section class="panel '+(view==='wardrobe'?'cloth':'')+'">'+content+'</section><div class="tag"><b>'+coaches[p.male].name.toUpperCase()+'</b><small>'+catalogLabel(STUDIOS[theme()])+'　/　'+catalogLabel(OUTFITS[p.suit])+'</small></div>'
+ $('ui').innerHTML=['play','result'].includes(view)?content:'<section class="panel '+(view==='wardrobe'?'cloth':view==='stats'?'stats':'')+'">'+content+'</section><div class="tag"><b>'+coaches[p.male].name.toUpperCase()+'</b><small>'+catalogLabel(STUDIOS[theme()])+'　/　'+catalogLabel(OUTFITS[p.suit])+'</small></div>'
  if(view==='home'){
-  document.querySelector('.eyebrow').textContent=brand.enName.toUpperCase()+'　/　'+brand.version
+  document.querySelector('.eyebrow').textContent=tr(brand.zhName,brand.enName.toUpperCase())+'　/　'+brand.version
   const h=document.querySelector('h1'),tagline=tr(brand.taglineZh,brand.taglineEn),cut=tagline.indexOf(tr('，','.'))+1
   h.textContent=tagline.slice(0,cut)
   const em=document.createElement('em');em.textContent=tagline.slice(cut);h.append(em)
  }
+ if(view==='stats')bindStats()
  if($('feedback'))$('feedback').href=brand.feedbackUrl
  syncInvite()
 }
 function choose(k,value){
  if(k==='track')focusAt=performance.now()
+ if(k==='cooldown'){p.invite=value!==0;inviting=false;if(!value)finishedAgent=false}
  if(k==='lang')p.manualLanguage=true
  if(k==='song')p.tracksBySlot[slot()]=value
  else if(k==='male'){
@@ -299,7 +316,7 @@ async function start(from=-1,cycling=-1,reuse=false){
  try{
   c=chart(routine(),info(),p.game)
   const buffer=await sound.prepare(c)
-  if(!reuse){round=new Round(c);round.feedback=feedback;actual=0;completed=new Map()}
+  if(!reuse){wholeRound=from<0&&cycling<0;round=new Round(c);round.feedback=feedback;actual=0;completed=new Map()}
   else{c.notes=round.c.notes;round.c=c;round.last=null}
   paused=null;loop=cycling
   selection=from
@@ -341,7 +358,7 @@ function finish(){
  round.tick(c.stop)
  const result=round.result(),today=daily()
  if(english&&result.worst){const segment=c.segments.find(v=>v.name===result.worst[0]);result.worst=[action(segment),result.worst[1]]}
- if(completed.size===c.segments.length&&today.id===c.info.id){
+ if(wholeRound&&completed.size===c.segments.length&&today.id===c.info.id){
   p.starDay=today.key;result.star=true
  }
  if(p.game){
@@ -354,20 +371,65 @@ function finish(){
   result.holds=[...completed.values()].filter(s=>s.kind==='hold').length
   result.contractions=[...completed.values()].filter(s=>['k_hold','q_squeeze'].includes(s.code)).length
   result.switches=Math.max(0,completed.size-1)
-  if(completed.size===c.segments.length)Object.assign(result,checkin(p.history))
+ }
+ if(wholeRound&&loop<0&&completed.size===c.segments.length){
+  Object.assign(result,record(p,c.info.id,actual,result,new Date(Date.now())))
+  if(native)p.lastInvite=Date.now()
  }
  save()
  result.seconds=actual;round.resultData=result
  render('result');poster($('poster'),p,result,names[p.track],tiers[p.tier],songTitle(c.info.id))
 }
+function bindStats(){
+ const status=$('backupStatus'),file=$('backupFile')
+ for(const cell of document.querySelectorAll('[data-tip]')){
+  cell.onmouseenter=cell.onfocus=cell.onclick=()=>{
+   $('dayTip').textContent=cell.dataset.tip
+   for(const node of cell.parentNode.children)node.classList.toggle('selected',node===cell)
+  }
+ }
+ $('exportStats').onclick=async()=>{
+  try{
+   const blob=new Blob([JSON.stringify(backup(p))],{type:'application/json'})
+   await download(blob,'breaking-beat-history-'+dateString()+'.json')
+  }catch{status.textContent=tr('导出失败，请重试。','Export failed. Please retry.')}
+ }
+ $('importStats').onclick=()=>{file.value='';file.click()}
+ file.onchange=async()=>{
+  const source=file.files[0]
+  if(!source)return
+  try{
+   if(source.size>5*1024*1024)throw Error('size')
+   const data=parseBackup(await source.text())
+   if(!status.isConnected)return
+   status.innerHTML=tr('用备份中的 '+data.totals.sessions+' 局覆盖本机记录和统计？','Replace local history and stats with '+data.totals.sessions+' sessions?')+
+    '<div class="links">'+btn('cancelImport',tr('取消','Cancel'))+btn('confirmImport',tr('确认覆盖','Replace'),'active')+'</div>'
+   $('cancelImport').onclick=()=>{status.textContent=''}
+   $('confirmImport').onclick=async()=>{
+    $('loading').textContent=tr('导入中…','Importing…');$('loading').hidden=false
+    try{
+     await save({...p,...data})
+     Object.assign(p,data);render('stats')
+     $('backupStatus').textContent=tr('已导入记录。','History imported.')
+    }catch{status.textContent=tr('保存失败，原记录未变。','Save failed. History unchanged.')}
+    finally{$('loading').hidden=true}
+   }
+   status.scrollIntoView({block:'nearest'})
+  }catch{status.textContent=tr('备份格式或数据有误，原记录未变。','Invalid backup. History unchanged.')}
+ }
+}
 async function exportPoster(){
  const blob=await new Promise(resolve=>$('poster').toBlob(resolve))
  const suggestedName=tr(brand.zhName,brand.enName)+'-'+(p.game?tr('音游','Rhythm'):tr('打卡','Workout'))+'.png'
+ return download(blob,suggestedName)
+}
+async function download(blob,suggestedName){
  if(window.orca?.files?.saveAs)return window.orca.files.saveAs({suggestedName,mimeType:blob.type,data:await blob.arrayBuffer()})
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=suggestedName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el)return
+ if(!$('loading').hidden&&view==='stats')return
  if(el.id==='mute'||el.id==='toggleMute')return toggleMute()
  if(el.id==='mix')return mixer($('quick').hidden)
  if(!$('loading').hidden)return
@@ -384,8 +446,8 @@ document.addEventListener('click',e=>{
   confirmReset:()=>{Object.assign(p,defaults());inviting=false;finishedAgent=false;save();home()},
   daily:()=>{const d=daily();p.tracksBySlot[TRACKS[d.id].slot]=d.id;startTrack(d.track,d.tier)},
   nextTrack:()=>startTrack((p.track+1)%names.length,p.tier),
-  accept:()=>start(),later:()=>{inviting=false;syncInvite()},
-  toggleInvite:()=>{p.invite=!p.invite;if(!p.invite)finishedAgent=false;save();render()},
+  accept:()=>start(),later:()=>{inviting=false;p.lastInvite=Date.now();save();syncInvite()},
+  stats:()=>render('stats'),statsQuick:()=>render('stats'),
   mode:switchMode,coach:()=>render('coach'),coaches:()=>render('coach'),styles:()=>render('wardrobe'),dress:()=>render('wardrobe'),config:()=>render('settings'),close:()=>render(paused?'pause':'home'),practice:()=>render('practice'),pause,home,save:exportPoster,start:()=>start(),restart:()=>start(),resume:()=>paused?start(paused.i,loop,true):home(),loop:()=>start(pick(),pick()),repeat:()=>start(pick(),-1,!!paused&&pick()===paused.i)}
  actions[el.id]?.()
 })
@@ -457,7 +519,7 @@ const keyboard=(e,down)=>{
   if(!e.repeat)input(down,key,e.code)
   return
  }
- if(!down||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+ if(!$('loading').hidden||!down||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
  if(e.code==='KeyM'&&!e.target.closest?.('[data-range],select,textarea,[contenteditable]'))return toggleMute()
  if(e.code==='Escape'){
   if(!$('quick').hidden)return mixer(false)
@@ -539,7 +601,7 @@ function hud(t){
  if(sound.mode==='silent')text('counter',tr('暂无声音 · 暂停再继续可重试','No audio · Pause and resume to retry'))
  if(p.game){
 
-   text('score',String(round.score).padStart(6,'0'));text('combo',round.combo+' COMBO')
+   text('score',String(round.score).padStart(6,'0'));text('combo',round.combo+tr(' 连击',' COMBO'))
    text('rank',(round.fever===12?'✦ FEVER':'FEVER '+round.fever+' / 12')+'　'+round.accuracy+'%')
    $('arcade').classList.toggle('fever',round.fever===12)
    for(const el of $('pads').children)el.classList.toggle('holding',round.held?.key===el.dataset.pad)
@@ -605,11 +667,16 @@ async function init(){
    const legacy=coaches.findIndex(({modelKey,id:index})=>modelKey===id||index===id)
    p.male=legacy>=0?legacy:Number(id===1||id===true||id==='1')
    if(!available(coaches[p.male]))p.male=coaches.findIndex(available)
-   if(!saved.beatStyle)p.halo=1
+   if(saved.halo==null)p.halo=1
    for(const k of ['looks','tracksBySlot','quests','unlocks'])if(!p[k]||Array.isArray(p[k]))p[k]={}
-   if(!saved.tracksBySlot||!saved.quests||!saved.unlocks||saved.male!==p.male||Object.keys(saved).some(k=>!Object.hasOwn(p,k)))save()
-  }
- }catch{}
+   const migrated=migrate(p,saved)
+   storageReady=true
+   if(migrated||!saved.tracksBySlot||!saved.quests||!saved.unlocks||saved.male!==p.male||Object.keys(saved).some(k=>!Object.hasOwn(p,k)))save()
+  }else storageReady=true
+ }catch{
+  $('toast').textContent=tr('存档读取失败，为保护原记录已暂停保存，请重新打开。','Could not read local data. Saving paused to protect it. Reopen to retry.')
+  $('toast').hidden=false
+ }
  render()
  if(native)observeAgents(window.orca,agentsChanged)
  setInterval(()=>{

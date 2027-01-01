@@ -8,7 +8,7 @@ export function poster(canvas,p,r,name,tier,song){
  function txt(s,x,y,size,col=ink,width=1030-x){g.fillStyle=col;g.font='900 '+size+'px system-ui';g.fillText(s,x,y,width)}
  function ring(x,y,r,start,end,c,w){g.beginPath();g.arc(x,y,r,start,end);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
  for(let j=0;j<7;j++)ring(1030,40,110+j*48,0,Math.PI*2,'#ffffff42',15)
- txt(t(brand.zhName+'  /  ','')+brand.enName.toUpperCase()+'  '+brand.version,62,96,34)
+ txt(t(brand.zhName+'  /  '+brand.taglineZh,brand.enName.toUpperCase()+'  /  '+brand.taglineEn)+'  '+brand.version,62,96,34)
  txt(p.game?t('节拍挑战','Rhythm challenge'):t('跟练打卡','Workout recap'),60,225,english?90:104)
  txt(name+' · '+tier,64,305,english?36:41,ink,r.star?605:950)
  txt('♪ '+song,64,363,33,ink,380)
@@ -21,7 +21,7 @@ export function poster(canvas,p,r,name,tier,song){
    txt(t('✦ 新纪录','✦ NEW PB'),848,374,english?28:34,'#342359')
   }
   txt(r.worst?t('漏拍最多  ·  ','Most misses · ')+r.worst[0]+'  × '+r.worst[1]:r.full?t('全连达成！','Full combo!'):t('连击中断','Combo broken'),64,990,english?35:45,mint,620)
-  Object.entries(r.counts).forEach(([k,v],j)=>{txt(k,64+j*139,806,25,ink,125);txt(v,64+j*139,884,54,mint)})
+  Object.entries(r.counts).forEach(([k,v],j)=>{txt(t(["完美","优秀","不错","漏拍","错键","早松","空敲"][j],k),64+j*139,806,25,ink,125);txt(v,64+j*139,884,54,mint)})
  }else{
   for(let i=0;i<3;i++)ring(262,564,158,i*2.094-1.53,(i+1)*2.094-1.61,i<r.count?mint:'#ffffffa8',32)
   txt((r.count||0)+' / 3',171,577,70);txt(t('今日打卡','Today'),english?210:191,637,34)

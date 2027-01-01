@@ -21,7 +21,7 @@ export const ACCESSORIES=released([
 ])
 export const STUDIOS=released([
  {zh:'霓虹天台',en:'Neon Skyline',short:['霓虹天台','Neon'],asset:'neon-studio'},
- {zh:'暖阳阁楼',en:'Sunny Loft',short:['暖阳 Loft','Loft'],asset:'warm-loft'},
+ {zh:'暖阳阁楼',en:'Sunny Loft',short:['暖阳阁楼','Loft'],asset:'warm-loft'},
  {zh:'日落露台',en:'Sunset Terrace',short:['日落露台','Sunset'],asset:'sunset-terrace'}
 ])
 // Append a track with the next stable id and the desired choreography slot.

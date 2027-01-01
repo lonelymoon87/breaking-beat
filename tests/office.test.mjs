@@ -100,7 +100,7 @@ test('旧教练偏好 · 保留历史、纪录与手动语言，自动语言继�
   assert.equal(await p.getAttribute('html','lang'),'zh')
   const saved=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
   assert.equal(saved.male,male)
-  for(const [k,value] of Object.entries(records))assert.deepEqual(saved[k],value)
+  for(const [k,value] of Object.entries(records))assert.deepEqual(saved[k==='history'?'checkins':k],value)
  }
  await p.click('#config');await p.click('#reset');await p.click('#confirmReset')
  await p.click('#coach');await p.click('[data-k=male][value="1"]')
@@ -117,7 +117,7 @@ test('中英文 · 首次引导、首页、衣橱、设置、练习、动作卡�
  const b=await chrome(t),report=[]
  const routines=json('docs/choreo-blueprint.json').routines
  for(const {code} of routines.flatMap(r=>r.segments))assert.ok(movements[code]?.[1],code)
- for(const locale of ['en-US','zh-CN'])for(const [width,height] of [[360,760],[1280,800]]){
+ for(const locale of ['en-US','zh-CN'])for(const [width,height] of [[360,760],[390,844],[1280,800]]){
   const {page:p,errors}=await panel(b,locale,width,height)
   const en=locale==='en-US'
   assert.equal(await p.getAttribute('html','lang'),en?'en':'zh')
@@ -236,12 +236,12 @@ test('办公室 · 静音、独立音量、切屏暂停、恢复、双语持久�
   await p.keyboard.press('Escape');await playing()
  }
  await p.keyboard.press('Escape');await p.click('#home')
- await p.evaluate(()=>{beat.p.best[1]=123;beat.p.history.today=2})
+ await p.evaluate(()=>{beat.p.best[1]=123;beat.p.checkins.today=2})
  await p.click('#config');await p.click('#reset');await p.click('#cancelReset')
  assert.equal(await p.evaluate(()=>beat.p.best[1]),123)
  await p.click('#reset');await p.click('#confirmReset')
  await p.waitForSelector('#daily')
  const saved=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)
- assert.deepEqual([saved.best,saved.reviews,saved.history,saved.lang,saved.volume,saved.click,saved.lobby],[{},{},{},'en',78,68,true])
+ assert.deepEqual([saved.best,saved.reviews,saved.history,saved.lang,saved.volume,saved.click,saved.lobby],[{},{},[],'en',78,68,true])
  assert.deepEqual(errors,[])
 })

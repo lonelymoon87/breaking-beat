@@ -1,9 +1,9 @@
 {
   "manifestVersion": 2,
   "id": "breaking-beat",
-  "version": "1.0.1",
-  "name": "Breaking Beat · 续命节拍",
-  "description": "Break bad posture, hit the beat. 60s 3D seated rhythm stretches while your agents run — 24 original tracks, 5-key arcade mode, zero webcam.",
+  "version": "1.0.2",
+  "name": "Breaking Beat · 粉碎节拍",
+  "description": "跟上节拍，打破久坐。Break bad posture. Hit the beat. 60s 3D seated rhythm stretches while your agents run — 24 original tracks, 5-key arcade mode, zero webcam.",
   "license": "MIT",
   "icon": "assets/icon.png",
   "cover": {

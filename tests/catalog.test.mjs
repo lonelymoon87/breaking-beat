@@ -44,11 +44,11 @@ test('内容注册表与每日一练 · 24 首轮转、槽位回退与未开放�
 })
 test('独立教练和装扮 · 两种语言、两种手机宽度、旧偏好和每位教练的穿搭',async t=>{
  const p=await pageFor(t)
- await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({male:'alto',suit:2,history:{day:2},best:{8:500},reviews:{8:{score:500}}})),key)
+ await p.evaluate(k=>localStorage.setItem(k,JSON.stringify({male:'alto',suit:2,history:{'2026-1-1':2},best:{8:500},reviews:{8:{score:500}}})),key)
  await p.reload();await p.evaluate(()=>beat.ready)
  const saved=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key)
  for(const field of ['unlocks','quests','tracksBySlot'])assert.deepEqual(saved[field],{})
- assert.deepEqual([saved.male,saved.suit,saved.history.day,saved.best[8],saved.reviews[8].score],[1,2,2,500,500])
+ assert.deepEqual([saved.male,saved.suit,saved.checkins['2026-1-1'],saved.best[8],saved.reviews[8].score],[1,2,2,500,500])
  const check=async()=>{
   assert.doesNotMatch(await p.innerText('body'),/敬请期待|locked|coming soon|🔒|🔐/i)
   assert.equal(await p.locator('.panel button:disabled').count(),0)
@@ -67,7 +67,7 @@ test('独立教练和装扮 · 两种语言、两种手机宽度、旧偏好和�
    assert.ok(await p.evaluate(()=>{
     const rects=[...document.querySelectorAll('.top>button:not([hidden]),#mute,#mix')].map(e=>e.getBoundingClientRect())
     const mid=rects[0].y+rects[0].height/2
-    return rects.length===6&&rects.every((r,i)=>r.top<mid&&r.bottom>mid&&(!i||r.left>=rects[i-1].right-.5))
+    return rects.length===7&&rects.every((r,i)=>r.top<mid&&r.bottom>mid&&(!i||r.left>=rects[i-1].right-.5))
    }))
    await p.click(width===360?'#coaches':'#coach');await check()
    assert.equal(await p.locator('[data-k=male] small').count(),2)

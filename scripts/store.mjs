@@ -95,7 +95,7 @@ export async function storeMedia(dir){
   await page.evaluate(brand=>{
    const tag=document.createElement('section');tag.id='cover'
    const words=brand.enName.split(' ')
-   for(const [node,text] of [['i','SEATED RHYTHM  /  01'],['span',words.shift()],['div',words.join(' ')],['p',brand.taglineEn]]){
+   for(const [node,text] of [['i','SEATED RHYTHM  /  '+brand.version],['span',words.shift()],['div',words.join(' ')],['p',brand.taglineEn]]){
     const el=document.createElement(node);el.textContent=text;tag.append(el)
    }
    document.body.append(tag)

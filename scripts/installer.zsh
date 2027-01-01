@@ -17,8 +17,8 @@ SHAS
 }
 verify
 print '验收指纹 HASH_VALUE'
-print 'Install {{enName}} · {{zhName}} {{version}}. Settings and scores stay on this device. Break reminders use read-only agent status.'
-print '安装 {{zhName}} {{version}} · {{enName}}。设置、打卡和成绩保存在本机。只读访问 Agent 状态，用于提醒你休息。'
+print 'Install {{enName}} · {{zhName}} {{version}}. {{taglineEn}} Settings, history and scores stay on this device. Break reminders use read-only agent status.'
+print '安装 {{zhName}} {{version}} · {{enName}}。{{taglineZh}}。设置、训练记录、打卡和成绩保存在本机。只读访问 Agent 状态，用于提醒你休息。'
 read -r 'answer?输入 INSTALL 后安装到本机 Orca，其他输入取消 / Type INSTALL to install, anything else to cancel > '
 [[ "$answer" == INSTALL ]] || exit 0
 verify

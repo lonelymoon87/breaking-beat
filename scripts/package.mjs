@@ -16,7 +16,15 @@ fs.mkdirSync('.tmp',{recursive:true})
 const tmp=fs.mkdtempSync(path.resolve('.tmp/pack-'))
 try{
  const packed=path.join(tmp,archive)
- execFileSync('zip',['-X','-q','-r',packed,'plugin',command],{cwd:'release'})
+ // Mark the Chinese installer name as UTF-8 even for readers without macOS locale defaults.
+ execFileSync('python3',['-c',`
+from pathlib import Path
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], 'w', zipfile.ZIP_DEFLATED) as archive:
+    for file in [*sorted(Path('plugin').rglob('*')), Path(sys.argv[2])]:
+        if file.is_file():
+            archive.write(file)
+`,packed,command],{cwd:'release'})
  execFileSync('unzip',['-q',packed,'-d',tmp])
  fs.accessSync(path.join(tmp,command),fs.constants.X_OK)
  assert.equal(inspect(path.join(tmp,'plugin')).contentHash,original.contentHash)
