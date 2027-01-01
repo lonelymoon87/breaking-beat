@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Breaking Beat · 续命节拍",
+  "name": "Breaking Beat · 粉碎节拍",
   "short_name": "Breaking Beat",
-  "description": "打破久坐，跟着节拍续命一分钟。 Break bad posture. Hit the beat.",
+  "description": "跟上节拍，打破久坐 Break bad posture. Hit the beat.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
