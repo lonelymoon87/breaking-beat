@@ -3,7 +3,6 @@
 <p align="center"><strong>跟上节拍，打破久坐。</strong></p>
 <p align="center">
   <a href="https://beat.lonelymoon.app/"><img src="https://img.shields.io/badge/在线试玩-beat.lonelymoon.app-B6FA66?style=flat-square" alt="在线试玩"></a>
-  <a href="https://www.onorca.dev/plugins/lonelymoon87/breaking-beat"><img src="https://img.shields.io/badge/Orca_插件-收录状态-8173F3?style=flat-square" alt="Orca 插件收录状态"></a>
   <a href="https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.2"><img src="https://img.shields.io/badge/最新版本-v1.0.2-47C7D9?style=flat-square" alt="最新版本 v1.0.2"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/开源协议-MIT-596579?style=flat-square" alt="MIT 开源协议"></a>
 </p>
@@ -60,7 +59,7 @@
 ## 怎么玩
 
 1. **网页版**：电脑或手机打开 [beat.lonelymoon.app](https://beat.lonelymoon.app/)，即点即玩。
-2. **Orca 插件**：在 Orca 插件商店「游戏」区搜索 **Breaking Beat**，查看 [收录状态页](https://www.onorca.dev/plugins/lonelymoon87/breaking-beat)，或到 [Releases](https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.2) 下载 macOS 插件安装包。
+2. **Orca 插件**：在 Orca 插件商店「游戏」区搜索 **Breaking Beat**，或到 [Releases](https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.2) 下载 macOS 插件安装包。
 
 ## 曲目一览
 

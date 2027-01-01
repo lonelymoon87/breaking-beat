@@ -3,7 +3,6 @@
 <p align="center"><strong>Break bad posture. Hit the beat.</strong></p>
 <p align="center">
   <a href="https://beat.lonelymoon.app/"><img src="https://img.shields.io/badge/Play_Online-beat.lonelymoon.app-B6FA66?style=flat-square" alt="Play online at beat.lonelymoon.app"></a>
-  <a href="https://www.onorca.dev/plugins/lonelymoon87/breaking-beat"><img src="https://img.shields.io/badge/Orca_Plugin-Listing_Status-8173F3?style=flat-square" alt="Orca plugin listing status"></a>
   <a href="https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.2"><img src="https://img.shields.io/badge/Release-v1.0.2-47C7D9?style=flat-square" alt="Release v1.0.2"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-596579?style=flat-square" alt="MIT license"></a>
 </p>
@@ -60,7 +59,7 @@ Hit the keys on beat and chase high combos and FEVER.
 ## How to Play
 
 1. **Web** — Open [beat.lonelymoon.app](https://beat.lonelymoon.app/) on your computer or phone.
-2. **Orca Plugin** — Search for **Breaking Beat** under Games in the Orca plugin store, check the [listing status](https://www.onorca.dev/plugins/lonelymoon87/breaking-beat), or download the macOS installer from [Releases](https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.2).
+2. **Orca Plugin** — Search for **Breaking Beat** under Games in the Orca plugin store, or download the macOS installer from [Releases](https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.2).
 
 ## Tracks
 
