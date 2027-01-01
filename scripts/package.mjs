@@ -31,7 +31,10 @@ try{
   hashes[file]=sha256(bytes)
  }
  fs.renameSync(packed,'release/'+archive)
- const report={archive,sha256:sha256(fs.readFileSync('release/'+archive)),contentHash:original.contentHash,executable:true,files:hashes}
+ const offline=brand.pluginId+'-'+brand.version+'-offline.html'
+ fs.copyFileSync('release/index.html','release/'+offline)
+ const offlineSha256=sha256(fs.readFileSync('release/'+offline))
+ const report={offline,offlineSha256,archive,sha256:sha256(fs.readFileSync('release/'+archive)),contentHash:original.contentHash,executable:true,files:hashes}
  fs.writeFileSync('proof/archive.json',JSON.stringify(report,null,2)+'\n')
  console.log(files.length+' files verified',report.sha256)
  console.log(archive,original.contentHash)

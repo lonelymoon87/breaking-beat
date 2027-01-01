@@ -4,7 +4,7 @@
 <p align="center">
   <a href="https://beat.lonelymoon.app/"><img src="https://img.shields.io/badge/Play_now-Browser-B6FA66?style=flat-square" alt="Play online"></a>
   <a href="https://www.onorca.dev/plugins/lonelymoon87/breaking-beat"><img src="https://img.shields.io/badge/Orca-Listing_status-8173F3?style=flat-square" alt="Orca plugin status"></a>
-  <a href="https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-47C7D9?style=flat-square" alt="Release v1.0.0"></a>
+  <a href="https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.1"><img src="https://img.shields.io/badge/Release-v1.0.1-47C7D9?style=flat-square" alt="Release v1.0.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-596579?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -102,8 +102,8 @@ Each tempo gives you two songs with the same choreography. A full track runs abo
 ## Quick Start
 
 1. **Browser** — [Play on desktop or mobile](https://beat.lonelymoon.app/). No install or account. Pick an area, choose a tempo and press **Start workout**. Tap the page if your browser blocks audio.
-2. **Orca** — In Orca 1.4.324 or later, search **Plugins → Games** for **Breaking Beat**. [Check the listing status](https://www.onorca.dev/plugins/lonelymoon87/breaking-beat). Version 1.0.0 is currently unlisted. On macOS, [download the installer](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.0/breaking-beat-1.0.0-macOS.zip) and unzip it. Keep the plugin folder beside `安装并打开.command`. With Orca in Applications, open the command, review the fingerprint and permissions, then type `INSTALL`.
-3. **Offline** — Download [breaking-beat-1.0.0-offline.html](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.0/breaking-beat-1.0.0-offline.html). Double-click it to play in Chrome with all 24 tracks, even with Wi-Fi off.
+2. **Orca** — In Orca 1.4.324 or later, search **Plugins → Games** for **Breaking Beat**. [Check the listing status](https://www.onorca.dev/plugins/lonelymoon87/breaking-beat). On macOS, [download the installer](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.1/breaking-beat-1.0.1-macOS.zip) and unzip it. Keep the plugin folder beside `安装并打开.command`. With Orca in Applications, open the command, review the fingerprint and permissions, then type `INSTALL`.
+3. **Offline** — Download [breaking-beat-1.0.1-offline.html](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.1/breaking-beat-1.0.1-offline.html). Double-click it to play in Chrome with all 24 tracks, even with Wi-Fi off.
 
 ## Privacy
 

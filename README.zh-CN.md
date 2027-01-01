@@ -4,7 +4,7 @@
 <p align="center">
   <a href="https://beat.lonelymoon.app/"><img src="https://img.shields.io/badge/Play_now-Browser-B6FA66?style=flat-square" alt="在线试玩"></a>
   <a href="https://www.onorca.dev/plugins/lonelymoon87/breaking-beat"><img src="https://img.shields.io/badge/Orca-Listing_status-8173F3?style=flat-square" alt="Orca 插件状态"></a>
-  <a href="https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/Release-v1.0.0-47C7D9?style=flat-square" alt="Release v1.0.0"></a>
+  <a href="https://github.com/lonelymoon87/breaking-beat/releases/tag/v1.0.1"><img src="https://img.shields.io/badge/Release-v1.0.1-47C7D9?style=flat-square" alt="Release v1.0.1"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-596579?style=flat-square" alt="MIT 开源协议"></a>
 </p>
 
@@ -102,8 +102,8 @@
 ## 快速开始
 
 1. **浏览器直玩**　电脑或手机[点这里开玩](https://beat.lonelymoon.app/)。不用安装，也不用注册。选好部位和节奏，点「开始跟练」。浏览器拦住了声音，轻点一下页面就好。
-2. **Orca 插件**　在 Orca 1.4.324 或更高版本的插件商店「游戏」区搜索 **Breaking Beat**。[查看收录状态](https://www.onorca.dev/plugins/lonelymoon87/breaking-beat)。商店暂未收录 v1.0.0，macOS 用户可直接[下载安装包](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.0/breaking-beat-1.0.0-macOS.zip)。把 Orca 放在「应用程序」里，解压后让 `plugin` 文件夹和 `安装并打开.command` 留在同一目录。双击命令文件，核对指纹和权限后输入 `INSTALL`。
-3. **离线单文件**　下载 [breaking-beat-1.0.0-offline.html](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.0/breaking-beat-1.0.0-offline.html)，双击用 Chrome 打开。断网也能玩，24 首歌都在文件里。
+2. **Orca 插件**　在 Orca 1.4.324 或更高版本的插件商店「游戏」区搜索 **Breaking Beat**。[查看收录状态](https://www.onorca.dev/plugins/lonelymoon87/breaking-beat)。macOS 用户可直接[下载安装包](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.1/breaking-beat-1.0.1-macOS.zip)。把 Orca 放在「应用程序」里，解压后让 `plugin` 文件夹和 `安装并打开.command` 留在同一目录。双击命令文件，核对指纹和权限后输入 `INSTALL`。
+3. **离线单文件**　下载 [breaking-beat-1.0.1-offline.html](https://github.com/lonelymoon87/breaking-beat/releases/download/v1.0.1/breaking-beat-1.0.1-offline.html)，双击用 Chrome 打开。断网也能玩，24 首歌都在文件里。
 
 ## 隐私与权限
 

@@ -69,7 +69,13 @@ const portraits=coaches.map(({modelKey})=>'coach-'+modelKey+'.webp')
 for(const file of [...backgrounds,...portraits,'lobby-bgm.mp3'])fs.copyFileSync('assets/'+file,web+'/'+file)
 fs.writeFileSync(web+'/index.html',html({web:true,portraits,models:shared.models,images:backgrounds,songs:files.map(f=>'audio/'+f),lobby:'lobby-bgm.mp3'}))
 fs.copyFileSync('LICENSE',dir+'/LICENSE')
-await storeMedia(dir)
+// A patch release can reuse the approved screenshots instead of resampling animation frames.
+if(process.env.RELEASE_ARTWORK_DIR){
+ fs.mkdirSync(dir+'/assets',{recursive:true})
+ for(const name of ['cover.jpg','icon.png','shot-home.jpg','shot-workout-en.jpg','shot-workout-zh.jpg','shot-rhythm.jpg']){
+  fs.copyFileSync(process.env.RELEASE_ARTWORK_DIR+'/'+name,dir+'/assets/'+name)
+ }
+}else await storeMedia(dir)
 fs.writeFileSync(web+'/CNAME',domain+'\n')
 fs.writeFileSync(web+'/.nojekyll','')
 // Chrome captures animated scenes. Prefer the frozen release artwork when available.
@@ -84,7 +90,7 @@ for(const size of [192,512]){
 const {zhName,enName,taglineZh,taglineEn,pluginId}=brand
 const manifest={id:'./',name:enName+' · '+zhName,short_name:enName,description:taglineZh+' '+taglineEn,lang:'en',start_url:'./',scope:'./',display:'standalone',theme_color:'#191431',background_color:'#191431',icons}
 fs.writeFileSync(web+'/manifest.webmanifest',JSON.stringify(manifest,null,2))
-const plugin=JSON.parse(template(read('src/orca-plugin.json'),s=>JSON.stringify(s).slice(1,-1)))
+const plugin=JSON.parse(template(read('src/orca-plugin.template.json'),s=>JSON.stringify(s).slice(1,-1)))
 fs.writeFileSync(dir+'/orca-plugin.json',JSON.stringify(plugin,null,2))
 for(const op of ['validate','inspect']){
  const reply=execFileSync('orca',['plugin',op,dir,'--json'],{encoding:'utf8'})

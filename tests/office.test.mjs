@@ -48,7 +48,7 @@ async function panel(b,locale,width,height){
 }
 test('正式品牌 · 三端文案、安装器、许可、商店图片及沙箱权限',async()=>{
  const dir='release/plugin/',manifest=json(dir+'orca-plugin.json'),inspection=json('proof/inspect.json').result
- for(const path of ['src/orca-plugin.json',dir+'orca-plugin.json','README.md']){
+ for(const path of ['src/orca-plugin.template.json',dir+'orca-plugin.json','README.md']){
   const text=fs.readFileSync(path,'utf8')
   assert.match(text,/Cindy/);assert.match(text,/James/);assert.doesNotMatch(text,obsolete)
  }
@@ -56,7 +56,9 @@ test('正式品牌 · 三端文案、安装器、许可、商店图片及沙箱�
  assert.match(manifest.screenshots.find(s=>s.path.endsWith('shot-home.jpg')).alt,/Cindy/)
  assert.match(manifest.screenshots.find(s=>s.path.endsWith('shot-rhythm.jpg')).alt,/James/)
  assert.equal(manifest.name,brand.enName+' · '+brand.zhName)
- assert.equal(manifest.id,'breaking-beat');assert.equal(manifest.version,'1.0.0')
+ assert.equal(manifest.id,'breaking-beat');assert.equal(manifest.version,brand.version)
+ // The Orca indexer must only find the published plugin directory.
+ assert.equal(fs.readdirSync('src',{recursive:true}).some(name=>name.split('/').pop()==='orca-plugin.json'),false)
  assert.equal(manifest.description,brand.description);assert.equal(manifest.repository,brand.repoUrl)
  assert.equal(manifest.contributes.panels[0].title,brand.enName)
  assert.equal(manifest.license,'MIT')
