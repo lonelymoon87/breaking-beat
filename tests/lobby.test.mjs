@@ -84,6 +84,7 @@ test('双端 · 自动播放与首次解锁、相位连续、静音持久化、�
     window.starts=[]
     const proto=AudioBufferSourceNode.prototype,start=proto.start,stop=proto.stop
     proto.start=function(at,offset,...args){
+     if(this.buffer?.length===1)return start.call(this)
      const row={loop:this.loop,at,offset,from:this.loopStart,to:this.loopEnd}
      starts.push(row)
      if(this.loop)window.loopSource=this

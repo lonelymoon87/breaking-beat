@@ -1,3 +1,4 @@
+import {observeAudio} from './audio-probe.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -196,7 +197,7 @@ async function overflow(p){
 async function webServer(requests){
  const mime={glb:'model/gltf-binary',html:'text/html',mp3:'audio/mpeg',webp:'image/webp',png:'image/png',webmanifest:'application/manifest+json'}
  const server=http.createServer((req,res)=>{
-  const file=req.url.slice(1)
+  const file=req.url.split('?')[0].slice(1)
   if(!/^(?:audio\/)?[\w.-]+$/.test(file)||!fs.existsSync('release/web/'+file)){res.writeHead(404).end();return}
   const data=fs.readFileSync('release/web/'+file)
   requests.push({file,bytes:data.length})
@@ -248,7 +249,7 @@ test('静态 Web · 首屏流量、单曲按需加载、手机与桌面帧率和
    const transfer=await p.evaluate(()=>[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].reduce((n,r)=>n+r.transferSize,0))
    assert.ok(transfer>0&&transfer<3000000&&bytes<3000000)
    assert.ok(await p.evaluate(()=>!!beat.probe()?.bones))
-   assert.deepEqual(first.map(r=>r.file).filter(n=>n.endsWith('.glb')).sort(),['alto.glb','luna.glb'])
+   assert.deepEqual(first.map(r=>r.file).filter(n=>n.endsWith('.glb')).sort(),['luna.glb'])
    assert.deepEqual(first.map(r=>r.file).filter(n=>n.endsWith('.mp3')),['lobby-bgm.mp3'])
    assert.deepEqual(await overflow(p),[])
    if(proof)shots.push(await p.screenshot())
@@ -280,65 +281,6 @@ test('静态 Web · 首屏流量、单曲按需加载、手机与桌面帧率和
  fs.writeFileSync('proof/web-performance.json',JSON.stringify({rows,serverClosed:!server.listening},null,2))
 })
 
-// Tap the signal after the final gain, without changing the destination path.
-// Report the initial state from the page itself. Evaluating script via DevTools
-// before the first input can give the page transient user activation.
-function observeAudio(denyOnce){
- const resume=AudioContext.prototype.resume,connect=AudioNode.prototype.connect
- const start=AudioBufferSourceNode.prototype.start,samples=new Float32Array(2048)
- let ctx,output,meter,decoded=0
- const decode=AudioContext.prototype.decodeAudioData
- AudioContext.prototype.decodeAudioData=async function(...args){
-  ctx=this
-  const data=await decode.apply(this,args)
-  decoded++
-  return data
- }
- const sources=new Set()
- let firstSound
- document.addEventListener('click',e=>{
-  if(!e.target.closest('#enterSound'))return
-  const start=performance.now()
-  const check=()=>{
-   if(window.audioProbe().rms>0)firstSound=performance.now()-start
-   else if(performance.now()-start<1000)requestAnimationFrame(check)
-  }
-  requestAnimationFrame(check)
- },true)
- window.firstSound=()=>firstSound
- AudioContext.prototype.resume=function(){
-  ctx=this
-  if(denyOnce&&navigator.userActivation.isActive){
-   denyOnce=false
-   window.denied=true
-   return Promise.reject(new DOMException('blocked','NotAllowedError'))
-  }
-  return resume.call(this)
- }
- AudioNode.prototype.connect=function(dest,...args){
-  if(dest===this.context.destination){
-   if(this.gain)output=this
-   meter??=this.context.createAnalyser()
-   connect.call(this,meter)
-  }
-  return connect.call(this,dest,...args)
- }
- AudioBufferSourceNode.prototype.start=function(...args){
-  start.apply(this,args)
-  sources.add(this)
-  this.addEventListener('ended',()=>sources.delete(this))
- }
- window.audioProbe=()=>{
-  meter?.getFloatTimeDomainData(samples)
-  return {state:ctx?.state,ui:document.querySelector('#lobby').dataset.state,
-   gain:output?.gain?.value??null,loops:[...sources].filter(s=>s.loop&&s.buffer).length,
-   count:sources.size,peak:Math.max(...samples),rms:Math.sqrt(samples.reduce((sum,x)=>sum+x*x,0)/samples.length)}
- }
- window.addEventListener('load',async()=>{
-  await beat.ready
-  console.log('initial-audio '+JSON.stringify({...audioProbe(),decoded,gate:!!document.querySelector('#intro.ready'),activated:navigator.userActivation.hasBeenActive}))
- })
-}
 async function restrictedWeb(t){
  const browser=process.env.WEBKIT_AUDIO==='1'?await webkit.launch():
   await chromium.launch({channel:'chrome',args:['--autoplay-policy=document-user-activation-required']})
@@ -408,16 +350,22 @@ test('Web 首访 · 单击、轻触与按键解锁，总线有声，静音和切
 test('Web 首访 · 第一次恢复被拒后仍可重试，慢速背景音乐只下载并起播一次',async t=>{
  const fresh=await restrictedWeb(t)
  let requests=0
- const p=await fresh(true,page=>page.route('**/lobby-bgm.mp3',async route=>{
+ const p=await fresh(true,page=>page.route('**/lobby-bgm.mp3*',async route=>{
   requests++
   await new Promise(resolve=>setTimeout(resolve,1200))
   await route.continue()
  }))
  await p.click('#enterSound')
- await p.waitForSelector('#intro',{state:'detached'})
- assert.deepEqual(await p.evaluate(()=>[window.denied,audioProbe().state]),[true,'suspended'])
- await p.mouse.click(620,350)
+ await p.waitForSelector('#intro[open] #introStatus')
+ assert.ok(await p.isVisible('#enterSound'))
+ const denied=await p.evaluate(()=>[window.denied,audioProbe()])
+ assert.equal(denied[0],true)
+ assert.ok(['suspended','interrupted'].includes(denied[1].state),JSON.stringify(denied))
+ assert.equal(denied[1].rms,0)
+ assert.equal(denied[1].loops,0)
+ await p.click('#enterSound')
  await audible(p)
+ await p.waitForSelector('#intro',{state:'detached'})
  assert.equal(requests,1)
 })
 test('Web 首访 · 直接试听或开练时只有曲目出声',async t=>{

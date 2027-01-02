@@ -69,7 +69,7 @@ test('双 GLB · 正拍 ±35 ms、单侧分离、连续保持与静坐',async()=
   results.rig.push({name,shrugRise,spanChange,measures})
  }
 })
-test('file:// · 输出时钟推进，停钟与全静音不冻结', {timeout:30000},async()=>{
+test('file:// · 正常时钟推进，拒绝授权或停钟必须阻止开局', {timeout:30000},async()=>{
  const b=await chromium.launch({channel:'chrome'})
  try{
   for(const fault of ['normal','clock','denied']){
@@ -77,10 +77,22 @@ test('file:// · 输出时钟推进，停钟与全静音不冻结', {timeout:300
    page.on('pageerror',e=>results.errors.push(e.message))
    await page.addInitScript(f=>{
     if(f==='clock')Object.defineProperty(AudioContext.prototype,'currentTime',{get:()=>0})
-    if(f==='denied')AudioContext.prototype.resume=HTMLMediaElement.prototype.play=()=>Promise.reject(Error('denied'))
+    if(f==='denied'){
+     AudioContext.prototype.resume=()=>Promise.reject(Error('denied'))
+     Object.defineProperty(AudioContext.prototype,'state',{get:()=> 'suspended'})
+    }
    },fault)
    await page.goto(pathToFileURL('release/index.html').href);await page.evaluate(()=>beat.ready)
-   await page.click('#start');await page.waitForFunction(()=>beat.state.view==='play')
+   await page.click('#start')
+   if(fault!=='normal'){
+    await page.waitForSelector('#audioRetry',{timeout:4000})
+    assert.deepEqual(await page.evaluate(()=>[beat.state.view,beat.sound.mode]),['home','idle'])
+    await page.click('#audioCancel')
+    assert.ok(await page.isHidden('#loading'))
+    await page.close()
+    continue
+   }
+   await page.waitForFunction(()=>beat.state.view==='play')
    const stats=await page.evaluate(async()=>{
     const a=[],numbers=[]
     for(let j=0;j<95;j++){
@@ -92,7 +104,7 @@ test('file:// · 输出时钟推进，停钟与全静音不冻结', {timeout:300
     return {mode:beat.sound.mode,progress:(a.at(-1).t-a[0].t)*beat.state.c.step,numbers,backward:a.some((v,i)=>i&&v.t<a[i-1].t-.00001)}
    })
    results.clocks.push({fault,...stats})
-   assert.equal(stats.mode,fault==='normal'?'audio':'silent')
+   assert.equal(stats.mode,'audio')
    assert.ok(stats.progress>1&&!stats.backward,JSON.stringify(stats))
    if(fault==='normal')assert.ok(stats.numbers.length>=2&&stats.numbers.every(v=>v.ms<35&&v.n===(v.b+8)%4+1))
    await page.close()

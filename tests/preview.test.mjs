@@ -35,6 +35,7 @@ async function open(t,offline=false){
   const proto=AudioBufferSourceNode.prototype,start=proto.start,stop=proto.stop
   const log=new WeakMap()
   proto.start=function(at,offset,duration){
+   if(this.buffer?.length===1)return start.call(this)
    const row={loop:this.loop,at,offset,duration}
    log.set(this,row);sources.push(row)
    if(duration===12){

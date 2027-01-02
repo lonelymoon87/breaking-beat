@@ -6,8 +6,10 @@ export function paint(mesh){
  const src=g.index.array
  for(let j=0;j<src.length;j+=3){
   const k=Math.floor(ids[src[j]]/40)
+  if(!parts[k])throw Error('Invalid costume ID')
   parts[k].push(src[j],src[j+1],src[j+2])
  }
+ if(parts.some(part=>!part.length))throw Error('Missing costume')
  const sets=parts.slice(1).map(x=>new T.Uint32BufferAttribute(parts[0].concat(x),1))
  const counts=sets.map(x=>new Set(x.array).size)
  const rest=mesh.skeleton.bones[0].matrixWorld.clone().multiply(mesh.skeleton.boneInverses[0])
@@ -86,6 +88,12 @@ export function paint(mesh){
  edge.morphTargetInfluences=mesh.morphTargetInfluences
  edge.frustumCulled=false;mesh.add(edge)
  mesh.userData.counts=counts
+ let plain
+ mesh.userData.simplify=()=>{
+  plain??=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+  mesh.material=plain
+  edge.visible=false
+ }
  return function(p,pulse,blink,hands,seconds){
   const look=p.suit||0
   g.index=sets[look]
@@ -94,6 +102,6 @@ export function paint(mesh){
   uniforms.beat.value=.21+.17*Math.sin(2*Math.PI*seconds)+.62*pulse
   uniforms.blink.value=blink
   uniforms.hands.value=hands
-  edge.visible=p.skin!==2&&uniforms.line.value>0
+  edge.visible=mesh.material===mat&&p.skin!==2&&uniforms.line.value>0
  }
 }

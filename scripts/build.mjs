@@ -1,5 +1,6 @@
 import {storeMedia} from './store.mjs'
 import fs from 'node:fs'
+import {createHash} from 'node:crypto'
 import {execFileSync} from 'node:child_process'
 import {build} from 'esbuild'
 import sharp from 'sharp'
@@ -73,7 +74,10 @@ const models=coaches.map(({modelKey})=>modelKey+'.glb')
 for(const file of models)fs.copyFileSync('assets/'+file,web+'/'+file)
 const portraits=coaches.map(({modelKey})=>'coach-'+modelKey+'.webp')
 for(const file of [...backgrounds,...portraits,'lobby-bgm.mp3'])fs.copyFileSync('assets/'+file,web+'/'+file)
-fs.writeFileSync(web+'/index.html',html({web:true,site:{author:'@lonelymoon87'},portraits,models,images:backgrounds,songs:files.map(f=>'audio/'+f),lobby:'lobby-bgm.mp3'}))
+const fingerprint=name=>name+'?v='+createHash('sha256').update(fs.readFileSync(web+'/'+name)).digest('hex').slice(0,24)
+fs.writeFileSync(web+'/index.html',html({web:true,site:{author:'@lonelymoon87'},
+ portraits:portraits.map(fingerprint),models:models.map(fingerprint),modelBytes:models.map(n=>fs.statSync(web+'/'+n).size),
+ images:backgrounds.map(fingerprint),songs:files.map(f=>fingerprint('audio/'+f)),lobby:fingerprint('lobby-bgm.mp3')}))
 if(!webOnly){
  fs.copyFileSync('LICENSE',dir+'/LICENSE')
  // A patch release can reuse the approved screenshots instead of resampling animation frames.

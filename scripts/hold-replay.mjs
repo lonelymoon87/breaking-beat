@@ -57,7 +57,7 @@ try{
   }
  }
  assert.deepEqual(errors,[])
- fs.mkdirSync('proof/v1.1.0',{recursive:true})
- fs.writeFileSync('proof/v1.1.0/hold-replay.json',JSON.stringify({rows,errors},null,2)+'\n')
+ fs.mkdirSync('proof/v1.1.1',{recursive:true})
+ fs.writeFileSync('proof/v1.1.1/hold-replay.json',JSON.stringify({rows,errors},null,2)+'\n')
  console.log(rows.length,'runs',rows.reduce((a,r)=>a+r.cards,0),'cards',rows.reduce((a,r)=>a+r.perfect,0),'perfect')
 }finally{await browser.close()}

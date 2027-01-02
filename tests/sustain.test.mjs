@@ -105,8 +105,8 @@ test('All 24 tracks · working poses, canvas spans, release markers, early relea
   assert.equal(game.breaks,0)
   report.push({id,slot,cards:c.segments.length,holds,short,rest,judgments:game.index,accuracy:game.accuracy,breaks:game.breaks})
  }
- fs.mkdirSync('proof/v1.1.0',{recursive:true})
- fs.writeFileSync('proof/v1.1.0/hold-audit.json',JSON.stringify(report,null,2)+'\n')
+ fs.mkdirSync('proof/v1.1.1',{recursive:true})
+ fs.writeFileSync('proof/v1.1.1/hold-audit.json',JSON.stringify(report,null,2)+'\n')
 })
 test('Shared beat · new key before old release, same-key lift and re-press, no phantom tail',()=>{
  for(const {slot,id} of TRACKS){

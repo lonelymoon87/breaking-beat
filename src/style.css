@@ -475,7 +475,9 @@ h1{font-size:clamp(21px,1.85vw,26px);line-height:1.28}
 #introActions{animation:reveal .26s ease-out}
 @keyframes reveal{from{opacity:0;transform:translateY(7px)}}
 #introActions button{display:block;margin:auto;border-radius:30px}
-#enterSound{width:min(90%,300px);min-height:56px;background:#ceff79;color:#18132f;font-size:17px;font-weight:850;box-shadow:0 6px 28px #ceff791c;outline-offset:4px}
+#introStatus{height:auto;min-height:28px;font-variant-numeric:tabular-nums}
+#introStatus:not([hidden])+#introActions{margin-top:12px}
+#introRetry,#enterSound{width:min(90%,300px);min-height:56px;background:#ceff79;color:#18132f;font-size:17px;font-weight:850;box-shadow:0 6px 28px #ceff791c;outline-offset:4px}
 #enterMuted{background:none;color:#ddd7f6;font-size:14px;min-height:48px}
 @media(prefers-reduced-motion:reduce){.orbit,#introActions{animation:none}}
 
@@ -483,3 +485,21 @@ h1{font-size:clamp(21px,1.85vw,26px);line-height:1.28}
 @media(max-width:420px){
  .cloth [data-k="skin"]{font-size:clamp(10px,2.95vw,12px)}
 }
+
+#stagePanel{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at center,#403071,#17132d 74%);padding:22px;text-align:center}
+#intro>#stagePanel{position:static;display:flex;background:none;padding:0 12px 15px;min-height:72px}
+#intro:has(>#stagePanel:not([hidden])){align-content:center}
+#stageStatus{font-size:16px;color:#e6dbff;font-variant-numeric:tabular-nums}
+#stageRetry{border:0;color:#19142d;background:#ceff79;font-weight:800;padding:14px 28px;border-radius:28px}
+
+#loading{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px;text-align:center;padding:16px;font-variant-numeric:tabular-nums}
+#loading button{padding:12px 18px;border-radius:24px;margin:4px}
+#audioRetry{background:#ceff79;color:#19142d;font-weight:800}
+
+.loadingTip{font-size:clamp(15px,4vw,18px);font-weight:700;line-height:1.5;color:#bef9e9;text-wrap:balance}
+#introTip{margin-top:clamp(20px,5vh,40px)}
+#introTip:not([hidden])+#introStatus{margin-top:10px}
+#intro:has(>#stagePanel:not([hidden])) #introTip{display:none}
+#introStatus,#intro #stageStatus,#audioStatus{font-size:14px;color:#d4cdeb;font-variant-numeric:tabular-nums}
+#intro>#stagePanel{gap:10px;width:min(94%,390px)}
+#introActions:has(#enterSound[hidden]):has(#introRetry[hidden]){height:48px}

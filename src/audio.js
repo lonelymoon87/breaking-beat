@@ -1,34 +1,20 @@
-import {audioBytes} from './media.js'
+import {decodedAudio} from './media.js'
 import {songPreview} from './preview.js'
 import {lobbyAudio} from './lobby.js'
 import {deadline} from './deadline.js'
 export function audio(assets){
- const {songs}=assets
  const cache=new Map()
  let ctx,epoch,src,bus,music,cues,stopNodes=[]
  const events=[]
- let mode='idle',anchor=0,at=0,retry,media,analyser
+ let mode='idle',anchor=0,at=0,analyser,primed=false
  const bins=new Uint8Array(128),clock=()=>performance.now()/1000
  function now(){
   const wall=clock()
   if(mode==='idle')return anchor
-  if(mode==='silent'){
-   const t=anchor+wall-at
-   // If the device wakes, replace all stale scheduled cues at the live chart offset.
-   if(retry&&ctx.state==='running'&&ctx.currentTime>retry.stamp+.004){
-    const {c,buffer,p,until}=retry
-    if(t<until-.05)play(c,buffer,t,p,until,true)
-   }
-   return t
-  }
-  const time=media?media.currentTime:ctx.currentTime-epoch
+  const time=ctx.currentTime-epoch
   if(Number.isFinite(time)&&time>anchor){anchor=time;at=wall}
-  if(wall-at>.22||!Number.isFinite(time)){
-   const t=anchor+wall-at
-   if(retry)retry.stamp=ctx.currentTime
-   silence();mode='silent'
-   return t
-  }
+  // Never advance a silent workout on a synthetic clock.
+  if(wall-at>.4||!Number.isFinite(time))mode='interrupted'
   return anchor
  }
  // Correlate the output device with performance time. Ignore zero/stale
@@ -45,35 +31,52 @@ export function audio(assets){
  }
  let lastDisplay=-Infinity
  function silence(){
-  if(media){media.pause();media.removeAttribute('src');media=null}
   analyser=null;bins.fill(0)
   for(let n of stopNodes){try{n.stop()}catch{}}
   stopNodes=[];bus?.disconnect();bus=music=cues=null
  }
- function stop(){silence();mode='idle';retry=null}
+ function stop(){silence();mode='idle'}
  const context=()=>ctx??=new AudioContext({latencyHint:'interactive',sampleRate:44100})
- const lobby=lobbyAudio(context,assets)
- const preview=songPreview(context,load,lobby,id=>cache.has(id))
- async function prepare(c){
-  const quiet=lobby.stop()
-  try{return await load(c.info)}finally{await quiet}
+ // Both operations must be initiated in the input stack. In particular,
+ // never wait for the network before activating the iOS audio session.
+ function unlock(){
+  const audio=context()
+  if(audio.state==='running'&&primed)return
+  const resume=audio.state==='running'?undefined:deadline(audio.resume(),1500)
+  if(!primed||resume){
+   try{
+    const pulse=audio.createBufferSource()
+    pulse.buffer=audio.createBuffer(1,1,audio.sampleRate)
+    pulse.connect(audio.destination)
+    pulse.onended=()=>pulse.disconnect()
+    pulse.start();primed=true
+   }catch{}
+  }
+  return resume
  }
- async function load(info,controller=new AbortController()){
+ const lobby=lobbyAudio(context,assets,unlock)
+ const preview=songPreview(context,load,lobby,id=>cache.has(id))
+ async function prepare(c,controller,progress){
+  const quiet=lobby.stop()
+  try{return await load(c.info,controller,progress)}finally{await quiet}
+ }
+ async function load(info,controller=new AbortController(),progress){
   const {id}=info,{signal}=controller
   try{
-   if(context().state!=='running')await deadline(ctx.resume(),900)
+   lobby.defer()
+   const resume=unlock()
+   if(resume)await resume
+   if(signal.aborted||ctx.state!=='running')return null
+   const buffer=cache.get(id)??await decodedAudio(ctx,assets,id,signal,progress,info.duration)
    if(signal.aborted)return null
-   if(cache.has(id))return cache.get(id)
-   const decode=audioBytes(assets,id,signal).then(bytes=>ctx.decodeAudioData(bytes))
-   const buffer=await deadline(decode,assets.web?15000:4000)
-   // Decoding itself cannot be aborted. Discard results from retired clicks.
-   if(signal.aborted)return null
+   const stamp=ctx.currentTime
    cache.set(id,buffer)
-   return buffer
-  }catch{
-   controller.abort()
-   return null
-  }
+   // A running flag alone does not prove the output device clock ticks.
+   for(let i=0;i<25&&ctx.currentTime===stamp&&!signal.aborted;i++)
+    await new Promise(resolve=>setTimeout(resolve,16))
+   if(!signal.aborted&&ctx.state==='running'&&ctx.currentTime>stamp)return buffer
+  }catch{ /* Only the caller can cancel. Errors must show retry. */ }
+  return null
  }
  function tone(when,f,d,v,to=f){
   if(!bus||mode!=='audio')return
@@ -86,19 +89,11 @@ export function audio(assets){
   stop()
   anchor=from;at=clock();lastDisplay=-Infinity
   try{
-   if(!buffer||!Number.isFinite(ctx.currentTime))throw Error('media')
-   mode='audio';retry={c,buffer,p,until}
+   if(!buffer||ctx.state!=='running'||!Number.isFinite(ctx.currentTime))return false
+   mode='audio'
    schedule(c,buffer,from,p,until,joining)
-  }catch{
-   stop();mode='silent'
-   if(!songs[c.info.id])return
-   try{
-    const a=media=new Audio(assets.web?songs[c.info.id]:'data:audio/mpeg;base64,'+songs[c.info.id])
-    a.volume=.74*p.volume/100;a.muted=p.muted
-    a.currentTime=from;mode='media'
-    a.play().catch(()=>{if(media===a){silence();mode='silent'}})
-   }catch{silence();mode='silent'}
-  }
+   return true
+  }catch{stop();return false}
  }
  function schedule(c,buffer,from,p,until,joining){
   bus=ctx.createGain();bus.gain.value=p.muted?0:1;bus.connect(ctx.destination)
@@ -133,14 +128,13 @@ export function audio(assets){
  function mute(p){
   preview.levels(p)
   lobby.mute(p.muted)
-  if(media){media.muted=p.muted;media.volume=.74*p.volume/100}
   if(bus){
    bus.gain.value=p.muted?0:1
    music.gain.value=.74*p.volume/100
    cues.gain.value=p.click/68
   }
  }
- return {mute,lobby,preview,prepare,play,stop,now,displayTime,events,get mode(){return mode},
+ return {unlock,mute,lobby,preview,prepare,play,stop,now,displayTime,events,get mode(){return mode},
  spectrum(){analyser?.getByteFrequencyData(bins);return bins},
  switchChart(c,p){play(c,cache.get(c.info.id),Math.max(0,now()),p,c.stop,true)},feedback(grade,fever,release){
   if(!bus)return
@@ -149,5 +143,5 @@ export function audio(assets){
   tone(t,grade==='PERFECT'?1240:760,.10,.078,580)
   if(release||grade==='PERFECT')tone(t+.013,1650,release?.24:.09,.06,2450)
   if(fever)tone(t+.05,960,.35,.11,1750)
- },get live(){return mode==='media'?!media.paused:mode==='audio'&&ctx?.state==='running'&&src?.buffer.duration>now()}}
+ },get live(){return mode==='audio'&&ctx?.state==='running'&&src?.buffer.duration>now()}}
 }

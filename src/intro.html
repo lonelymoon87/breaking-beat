@@ -7,9 +7,11 @@
    <path d="M27 54v5m9-17v24m9-33v42m9-29v16m9-26v36m9-27v18m9-12v6" stroke="#caff72" stroke-linecap="round" stroke-width="5"/>
   </svg>
   <h1 id="introTitle">{{enName}}</h1><strong>{{zhName}}</strong>
-  <div id="introStatus" role="status">正在准备舞台与背景音乐…<small>Loading stage &amp; music…</small></div>
+  <div class="loadingTip" id="introTip" hidden></div>
+  <div id="introStatus" role="status">正在准备 3D 舞台…<small>Preparing 3D stage…</small></div>
   <div id="introActions" hidden>
-   <button id="enterSound">开启声音进入 / Tap to Enter</button>
+   <button id="introRetry" hidden>重试加载 / Retry</button>
+   <button id="enterSound" hidden>开启声音进入 / Tap to Enter</button>
    <button id="enterMuted">静音进入 / Enter Muted</button>
   </div>
  </div>

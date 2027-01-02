@@ -2,7 +2,9 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+import {MeshoptDecoder as jsDecoder} from '../node_modules/meshoptimizer/meshopt_decoder_reference.js'
+// Keep the normal WASM fast path. Sandboxed browsers may reject instantiation.
+const decoder=MeshoptDecoder.supported?MeshoptDecoder.ready.then(()=>MeshoptDecoder,()=>jsDecoder):Promise.resolve(jsDecoder)
 import {clamp} from './engine.js'
 const {sin,cos,PI}=Math,V=(...a)=>new T.Vector3(...a),Q=()=>new T.Quaternion()
 import {paint} from './paint.js'
@@ -17,8 +19,12 @@ function eyelids(t){
  return v
 }
 export async function avatar(data){
+ const loader=new GLTFLoader().setMeshoptDecoder(await decoder)
  const group=(await loader.parseAsync(data,'')).scene
  let mesh;group.traverse(o=>{if(o.isSkinnedMesh)mesh=o})
+ if(!mesh||mesh.geometry.attributes.color?.itemSize!==4||!mesh.geometry.index||
+    !['Blink','Smile','Focus'].every((k,i)=>mesh.morphTargetDictionary?.[k]===i))
+  throw Error('Incompatible coach rig')
  mesh.frustumCulled=false
  group.updateMatrixWorld(true)
  const shade=paint(mesh)

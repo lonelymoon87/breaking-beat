@@ -1,9 +1,11 @@
+import {loadingTips} from './loading.js'
 import {t as tr,english,artStyles,setLanguage,systemLanguage,action,summaries} from './locale.js'
 import {OUTFITS,ACCESSORIES,STUDIOS,TRACKS,TRACK_GROUPS,selectedId,available} from './catalog.js'
 import {brand,coaches} from './brand.js'
 import {observeAgents} from './agents.js'
 import {motion,lobbyMotion,ease} from './motion.js'
-import {stage,fallback} from './stage.js'
+import {stage} from './stage.js'
+import {coachLoader} from './coaches.js'
 import {audio} from './audio.js'
 import {emptyStats,migrate,record,statsPanel,backup,parseBackup,dateString} from './stats.js'
 import {daily,lanes,bindings,hitWindow,display,chart,locate,Round,clamp} from './engine.js'
@@ -171,12 +173,14 @@ function musicButton(){
  const state=!p.lobby?'off':(!p.volume||p.muted)?'mute':!idle?'paused':
   sound.lobby.live?'on':sound.lobby.loading?'loading':'unlock'
  const mix=$('mix')
- if(el.dataset.state===state&&mix.dataset.muted===String(p.muted))return
+ const progress=state==='loading'?sound.lobby.progress:0
+ if(el.dataset.state===state&&mix.dataset.muted===String(p.muted)&&mix.dataset.progress===String(progress))return
+ mix.dataset.progress=String(progress)
  mix.dataset.muted=String(p.muted)
  const pending=state==='unlock'||state==='loading'
  $('mute').firstChild.textContent=p.muted?'🔇':pending?'🔈':'🔊'
  mix.classList.toggle('unlock',pending)
- mix.dataset.hint=state==='unlock'?tr('▶ 轻点播放','▶ Tap to play'):tr('加载中…','Loading…')
+ mix.dataset.hint=state==='unlock'?(sound.lobby.failed?tr('重试音乐','Retry audio'):tr('▶ 轻点播放','▶ Tap to play')):tr('音乐加载中','Loading audio')+(progress?' '+progress+'%':'…')
  mix.title=state==='unlock'?tr('轻点页面播放背景音乐','Tap anywhere to play background music'):tr('音量调节','Quick volume')
  mix.setAttribute('aria-label',mix.title)
  el.lastChild.textContent=state==='unlock'?tr('点击播放','Play'):state==='loading'?'…':state==='paused'?tr('暂停','Paused'):p.lobby?tr('开','On'):tr('关','Off')
@@ -187,7 +191,7 @@ function musicButton(){
  el.setAttribute('aria-label',el.title)
 }
 function lobby(fade){
- if(intro?.isConnected)return
+ if(!stageReady||intro?.isConnected)return
  if(listen.id!==null||!waitingRoom()||document.hidden||away||!p.lobby||!p.volume||p.muted&&!sound.lobby.live)sound.lobby.stop()
  else sound.lobby.start(p.volume,fade)
  musicButton()
@@ -223,12 +227,15 @@ function startTrack(track,tier){
  Object.assign(p,{track,tier});save();start()
 }
 const reminder=()=>tr('Agent 有新状态 · 练完再看','Agent update · Check after this round')
+function setBackground(){
+ $('background').style.backgroundImage='url('+ASSETS.images[theme()]+')'
+}
 function render(next=view){
  const listening=listen.id!==null
  if(listening)listen.stop()
  language()
  view=next;document.body.className=p.game&&view==='play'?'gaming':''
- $('background').style.backgroundImage='url('+ASSETS.images[theme()]+')'
+ if(stageReady||!ASSETS.web)setBackground()
  $('mode').textContent=p.game?tr('♫ 音游模式','♫ Rhythm'):tr('◉ 锻炼模式','◉ Workout')
  $('mode').hidden=view!=='home'&&(view!=='play'||loop>=0);$('dress').hidden=!['home','pause'].includes(view);$('coach').hidden=$('config').hidden=$('dress').hidden
  $('stats').hidden=view!=='home'
@@ -308,19 +315,41 @@ function choose(k,value){
   const look=p.looks[value]??{...defaults(),suit:coaches[value].defaultOutfit}
   for(const key of keys)p[key]=look[key]??defaults()[key]
   p.male=value
+  if(!coaches3d.models[value]){
+   sound.lobby.defer()
+   prepareStage().then(()=>lobby())
+  }
  }else p[k]=value
  save();render()
 }
 async function start(from=-1,cycling=-1,reuse=false){
- if(!$('loading').hidden)return
+ if(!$('loading').hidden||!stageReady)return
  if(!paused)finishedAgent=false
  if(view==='home')inviting=false
  preparing=true
  if(listen.id!==null){listen.stop();listenButtons()}
- $('loading').hidden=false;$('loading').textContent=tr('准备音乐…','Loading music…')
+ const loading=$('loading'),transfer=new AbortController()
+ loading.hidden=false
+ loading.innerHTML='<div class="loadingTip" id="trackTip" hidden></div><span id="audioStatus" role="status"></span><div>'+btn('audioRetry',tr('重试加载','Retry audio'))+btn('audioCancel',tr('取消','Cancel'))+'</div>'
+ const retry=$('audioRetry'),cancel=$('audioCancel')
+ const tip=loadingTips($('trackTip'))
+ tip('track')
+ const progress=(value,attempt)=>{
+  if(transfer.signal.aborted)return
+  $('audioStatus').textContent=(attempt?tr('重试加载','Retrying')+' '+attempt+'/2 · ':'')+tr('正在加载音频…','Loading audio…')+(value?' '+value+'%':'')
+ }
+ retry.hidden=true;progress(0,0)
+ let failed=false
+ cancel.onclick=()=>{
+  tip();transfer.abort();preparing=false;loading.hidden=true;loading.replaceChildren()
+  if(view==='play')home()
+  else lobby()
+ }
  try{
   c=chart(routine(),info(),p.game)
-  const buffer=await sound.prepare(c)
+  const buffer=await sound.prepare(c,transfer,progress)
+  if(transfer.signal.aborted)return
+  if(!buffer||!stageReady)throw Error('Audio or stage unavailable')
   if(!reuse&&from>=0)c.notes=c.notes.filter(n=>n.s.i>=from&&(cycling<0||n.s.i===cycling))
   if(!reuse){wholeRound=from<0&&cycling<0;round=new Round(c);round.feedback=feedback;actual=0;completed=new Map()}
   else{c.notes=round.c.notes;round.c=c;round.last=null}
@@ -328,12 +357,24 @@ async function start(from=-1,cycling=-1,reuse=false){
   selection=from
   sessionStart=from<0?c.start:c.segments[from].time
   const offset=from<0?0:Math.max(0,sessionStart-c.step*(p.game?4:2))
+  if(!sound.play(c,buffer,offset,p,cycling<0?c.stop:c.segments[cycling].end))throw Error('Audio unavailable')
   render('play')
-  sound.play(c,buffer,offset,p,cycling<0?c.stop:c.segments[cycling].end)
   started=offset
-  if(away||document.hidden)pause()
- }catch(err){console.error(err);render('home');alert(tr('加载失败，请重新打开页面。','Could not load the track. Please reopen the page.'))}
- finally{preparing=false;$('loading').hidden=true}
+  if(away||document.hidden||!stageReady)pause()
+ }catch{
+  failed=true
+  sound.stop()
+  $('audioStatus').textContent=tr('音乐未就绪，请检查网络与声音权限','Check your connection and audio permissions.')
+  retry.hidden=false
+  retry.onclick=()=>{
+   if(!stageReady)return
+   loading.hidden=true
+   start(from,cycling,reuse)
+  }
+ }finally{
+  tip()
+  if(!failed&&!transfer.signal.aborted){preparing=false;loading.hidden=true;loading.replaceChildren()}
+ }
 }
 function switchMode(){
  if(view!=='play')return choose('game',1-p.game)
@@ -435,7 +476,7 @@ async function download(blob,suggestedName){
 }
 document.addEventListener('click',e=>{
  const el=e.target.closest('button');if(!el)return
- if(!$('loading').hidden&&view==='stats')return
+ if(!stageReady||preparing||!$('loading').hidden&&view==='stats')return
  if(el.id==='mute'||el.id==='toggleMute')return toggleMute()
  if(el.id==='mix')return mixer($('quick').hidden)
  if(!$('loading').hidden)return
@@ -491,7 +532,10 @@ function input(down,key,source){
 // Mouse activation starts on down, touch/pen activation may only arrive on
 // release. Keep listening through rejected resumes and later interruptions.
 function unlockLobby(e){
- if(intro?.isConnected)return
+ if(!stageReady||intro?.isConnected)return
+ if(!p.muted&&(view==='play'||listen.id!==null||preparing||!p.lobby)){
+  try{sound.unlock()?.catch(()=>{})}catch{}
+ }
  if(!waitingRoom()||listen.id!==null||p.muted||!p.lobby||!p.volume||sound.lobby.live)return
  if(e.type==='keydown'){
   if(e.code==='KeyM'||e.repeat)return
@@ -526,7 +570,7 @@ const keyboard=(e,down)=>{
   if(!e.repeat)input(down,key,e.code)
   return
  }
- if(intro?.isConnected||!$('loading').hidden||!down||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+ if(!stageReady||intro?.isConnected||!$('loading').hidden||!down||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
  if(e.code==='KeyM'&&!e.target.closest?.('[data-range],select,textarea,[contenteditable]'))return toggleMute()
  if(e.code==='Escape'){
   if(!$('quick').hidden)return mixer(false)
@@ -545,7 +589,7 @@ function visibility(hidden){
   if(listen.id!==null){listen.stop();listenButtons()}
   pause()
  }
- else syncInvite()
+ else{syncInvite();if(lostCanvas)restore(lostCanvas)}
  if($('loading').hidden)lobby()
 }
 document.addEventListener('visibilitychange',()=>visibility(document.hidden))
@@ -580,7 +624,7 @@ function hud(t){
   $('nextIcon').innerHTML=badge(tail?null:next)
   $('nextIcon').style.color=next?color(next):''
   text('next',tail?tr('完成','Done'):next?action(next):tr('收势','Finish'))
-  if(!pre)now.animate([{filter:'brightness(1.6)',scale:'.97'},{scale:'1.016',offset:.62},{scale:'1',filter:'brightness(1)'}],{duration:120,easing:'ease-out'})
+  if(!pre)now.animate([{filter:'brightness(1.6)',scale:'.97'},{scale:innerWidth<=760?'1':'1.016',offset:.62},{scale:'1',filter:'brightness(1)'}],{duration:120,easing:'ease-out'})
  }
  const change=!(pre||tail||loop>=0)&&c.segments.find(v=>v.change&&v.time>t&&v.time-t<=2*c.step+1e-8)
  const banner=$('change')
@@ -610,7 +654,7 @@ function hud(t){
   text('count',[tr('走','Go'),'1','2','3'][Math.min(3,Math.ceil(left/c.step)-1)])
   $('count').style.transform='translate(-50%,-50%) scale('+(1+.22*kick)+')'
  }
- if(sound.mode==='silent')text('counter',tr('暂无声音 · 暂停再继续可重试','No audio · Pause and resume to retry'))
+
  if(p.game){
 
    text('score',String(round.score).padStart(6,'0'));text('combo',round.combo+tr(' 连击',' COMBO'))
@@ -621,13 +665,70 @@ function hud(t){
  rail($('rail'),round,t,sound.spectrum(),sessionStart,change,loop)
  return {s,age,pre}
 }
-function safeStage(){
- const canvas=$('world').cloneNode()
- $('world').replaceWith(canvas);draw=fallback(canvas)
+let refreshIntro,stageReady=false,lostCanvas,restoreTimer,level=0,building=false,animating=false
+const panel=$('stagePanel'),retry=$('stageRetry')
+const coaches3d=coachLoader(ASSETS,(id,ratio,step)=>{
+ if(id!==p.male||stageReady)return
+ const message=step?tr('正在重试','Retrying')+' '+step+'/2':
+  ratio===1?tr('正在准备 3D 舞台','Preparing 3D stage'):tr('加载教练','Loading coach')+' · '+Math.floor(100*ratio)+'%'
+ notice(message)
+ if(intro?.isConnected)$('introRing').setAttribute('stroke-dashoffset',100-70*ratio)
+})
+function notice(message){
+ const curtain=intro?.isConnected&&!intro.classList.contains('leaving')
+ const root=curtain?intro:document.body
+ if(panel.parentNode!==root)root.append(panel)
+ panel.hidden=false
+ $('stageStatus').textContent=message
+ if(curtain){
+  $('introStatus').hidden=true
+  $('introActions').hidden=true
+ }
+}
+function discard(){
+ const old=$('world')
+ old.replaceWith(old.cloneNode(false))
+ draw?.dispose()
+ draw=null
+}
+function lost(canvas){
+ if(canvas!==$('world')||lostCanvas)return
+ lostCanvas=canvas;stageReady=false;pose=null
+ // Retire GPU resources while their context is still lost. Never delete
+ // pre-loss handles in a newly restored context.
+ draw?.dispose();draw=null
+ pause()
+ notice(tr('正在恢复 3D 舞台…','Restoring 3D stage…'))
+ restoreTimer=setTimeout(()=>{if(!document.hidden)restore(canvas)},1800)
+}
+function restore(canvas){
+ if(canvas!==lostCanvas)return
+ clearTimeout(restoreTimer);lostCanvas=null
+ discard();prepareStage()
+}
+function createStage(){
+ const canvas=$('world')
+ canvas.addEventListener('webglcontextlost',event=>{
+  event.preventDefault();lost(canvas)
+ })
+ canvas.addEventListener('webglcontextrestored',()=>restore(canvas))
+ return stage(canvas,coaches3d.models,level)
 }
 function frame(ms){
  requestAnimationFrame(frame)
+ if(!stageReady)return
+ try{paintFrame(ms)}
+ catch(error){
+  if(draw?.lost())return lost($('world'))
+  console.warn('Stage redraw',error.message)
+  level=Math.min(2,level+1)
+  discard();pause();prepareStage()
+ }
+}
+function paintFrame(ms){
  const playing=view==='play',t=playing?sound.displayTime():0
+ if(playing&&preparing&&pose)return
+ if(playing&&sound.mode==='interrupted'){pause();return}
  if(playing&&loop>=0&&t>=c.segments[loop].end){sound.stop();start(loop,loop);return}
  if(playing&&t>=c.stop){finish();return}
  const {s,age,pre}=playing?hud(t):{s:routine().segments[0],age:0}
@@ -663,43 +764,148 @@ function frame(ms){
   const mix=v=>typeof v==='number'?v*weights:Array.isArray(v)?v.map(mix):Object.fromEntries(Object.entries(v).map(([k,n])=>[k,mix(n)]))
   q.motion=mix(q.motion)
  }
- try{lastQuality=draw(p,beat,s,age,q)}
- catch{safeStage();lastQuality=draw(p,beat,s,age,q)}
+ lastQuality=draw(p,beat,s,age,q)
  pose=q;effects(q,p,beat,s)
 }
 async function prepareStage(){
- try{draw=await deadline(stage($('world'),ASSETS.models),5000)}
- catch{safeStage()}
- requestAnimationFrame(frame)
+ if(building)return
+ building=true;stageReady=false;pose=null
+ const id=p.male,tip=loadingTips($('stageTip'))
+ for(;;){
+  tip('coach')
+  retry.hidden=true
+  notice(tr('正在加载教练','Loading coach')+' · 0%')
+  try{
+   await coaches3d.load(id)
+   for(;;){
+    try{
+     draw??=createStage()
+     // A decoded file is not sufficient: link shaders and draw a real frame.
+     paintFrame(performance.now())
+     break
+    }catch(error){
+     console.warn('Stage',level,error.message)
+     discard()
+     if(level>=2||error.message==='WebGL unavailable')throw error
+     level++
+    }
+   }
+   break
+  }catch(error){
+   tip()
+   notice(!coaches3d.models[id]?tr('教练加载失败，请检查网络后重试','Coach unavailable. Check your connection and retry.'):
+    tr('无法启动 3D，请开启 WebGL 后重试','3D unavailable. Enable WebGL and retry.'))
+   retry.textContent=tr('重新加载 3D 教练','Reload 3D coach')
+   retry.hidden=false
+   await new Promise(resolve=>{retry.onclick=resolve})
+   level=0
+  }
+ }
+ tip();panel.hidden=true;retry.onclick=null
+ if(intro?.isConnected){
+  document.body.append(panel)
+  $('introStatus').hidden=false
+ }
+ building=false;stageReady=true
+ refreshIntro?.()
+ if(!animating){animating=true;requestAnimationFrame(frame)}
+ // Embedded coaches require no network. On the web, load the second
+ // coach only when selected, so neither coach competes with audio.
+ if(!ASSETS.web&&!coaches3d.models[1-id])coaches3d.load(1-id).catch(()=>{})
 }
 async function prepareIntro(){
  const wantsMusic=p.lobby&&!p.muted&&p.volume>0
- const image=new Image()
- image.src=ASSETS.images[theme()]
- let completed=0
- const tasks=[prepareStage(),deadline(image.decode(),12000)]
- if(wantsMusic)tasks.push(sound.lobby.preload())
- await Promise.allSettled(tasks.map(task=>task.finally(()=>{
-  $('introRing').setAttribute('stroke-dashoffset',100*(1-++completed/tasks.length))
- })))
- function enter(muted){
-  if(intro.classList.contains('leaving'))return
-  if(muted){p.muted=true;levels();save().catch(()=>{})}
-  // Invoke resume on the original click stack, before the curtain fades.
-  else if(wantsMusic&&!document.hidden)sound.lobby.start(p.volume,.025)
-  $('loading').hidden=true
+ // Establish autoplay policy now, without starting a media transfer.
+ if(wantsMusic)void sound.lobby.running
+ await prepareStage()
+ const status=$('introStatus'),actions=$('introActions'),play=$('enterSound')
+ const tip=loadingTips($('introTip'))
+ const reload=$('introRetry'),mute=$('enterMuted'),scene=theme()
+ let imageReady=false,musicReady=!wantsMusic,imageFailed=false,musicFailed=false
+ let starting=false,denied=false,attempt=0
+ const leaving=()=>intro.classList.contains('leaving')
+ function update(){
+  if(!stageReady||leaving())return
+  const ready=imageReady&&musicReady
+  const failed=imageFailed||musicFailed
+  tip(failed||ready?null:imageReady?'music':'studio')
+  const value=sound.lobby.progress
+  $('introRing').setAttribute('stroke-dashoffset',30-(imageReady?10:0)-(musicReady?20:value/5))
+  status.textContent=imageFailed?tr('场景加载失败，请重试','Could not load the studio. Try again.'):
+   musicFailed?tr('音乐加载失败，请重试','Could not load music. Try again.'):
+   !imageReady?tr('正在准备场景…','Loading the studio…'):
+   !musicReady?tr('正在加载音乐','Loading music')+(value?' · '+value+'%':'…'):
+   tr('声音未启动，请再点一次','Tap again to enable sound.')
+  status.hidden=ready&&!denied
+  actions.hidden=!failed&&!imageReady
+  reload.hidden=!failed
+  play.hidden=!ready
+  play.disabled=starting
+  mute.hidden=!imageReady||starting||!wantsMusic
+  intro.classList.toggle('ready',ready)
+ }
+ async function enter(muted){
+  if(!stageReady||!imageReady||starting||leaving()||(!muted&&!musicReady))return
+  if(muted){
+   sound.lobby.defer();p.muted=true;levels();save().catch(()=>{})
+  }else if(wantsMusic){
+   starting=true;denied=false
+   // start() invokes resume synchronously in this trusted input stack.
+   await sound.lobby.start(p.volume,.025)
+   starting=false
+   if(!stageReady||document.hidden||away||!sound.lobby.live){
+    sound.lobby.stop();denied=true;update()
+    return
+   }
+  }
+  tip();$('loading').hidden=true
   intro.classList.add('leaving')
+  refreshIntro=null
   setTimeout(()=>{
    intro.remove()
-   if(sound.lobby.live&&(away||document.hidden))sound.lobby.stop()
+   if(away||document.hidden)sound.lobby.stop()
   },260)
  }
- if(!wantsMusic||sound.lobby.running)return enter(false)
- $('introActions').hidden=false
- $('introStatus').hidden=true
- intro.classList.add('ready')
- $('introCard').onclick=e=>enter(!!e.target.closest('#enterMuted'))
- $('enterSound').focus({preventScroll:true})
+ async function loadImage(){
+  imageFailed=false
+  const image=new Image()
+  const url=ASSETS.images[scene]+(attempt++?'&retry='+Date.now():'')
+  image.src=url
+  try{
+   await deadline(image.decode(),45000)
+   ASSETS.images[scene]=url
+   setBackground()
+   imageReady=true
+  }catch{
+   image.removeAttribute('src');imageFailed=true
+  }
+ }
+ async function loadMusic(){
+  musicFailed=false
+  try{await sound.lobby.preload(update);musicReady=true}
+  catch{musicFailed=true}
+ }
+ function loaded(){
+  if(leaving())return
+  update()
+  if(!stageReady||!imageReady||!musicReady)return
+  if(!wantsMusic||sound.lobby.running)return enter(false)
+  play.focus({preventScroll:true})
+ }
+ refreshIntro=loaded
+ $('introCard').onclick=e=>{
+  if(e.target.closest('#introRetry')){
+   const tasks=[]
+   if(imageFailed)tasks.push(loadImage())
+   if(musicFailed)tasks.push(loadMusic())
+   update()
+   Promise.all(tasks).then(loaded)
+  }else if(e.target.closest('#enterMuted'))enter(true)
+  else if(imageReady&&musicReady)enter(false)
+ }
+ update()
+ await Promise.all([loadImage().then(update),wantsMusic&&loadMusic().then(update)])
+ await loaded()
 }
 async function init(){
  if(intro){
@@ -743,6 +949,6 @@ async function init(){
  },1000)
  if(intro)return prepareIntro()
  await prepareStage()
- $('loading').hidden=true;syncInvite()
+ $('loading').hidden=true;lobby();syncInvite()
 }
-window.beat={p,sound,probe:()=>pose&&({beat:pose.beat,joints:pose.joints,bones:pose.sample?.(),x:pose.x,y:pose.y,height:pose.height}),get state(){return {view,c,round,quality:lastQuality,loop,completed}},ready:init()}
+window.beat={p,sound,probe:()=>pose&&({beat:pose.beat,joints:pose.joints,bones:pose.sample?.(),x:pose.x,y:pose.y,height:pose.height}),get state(){return {view,c,round,stageReady,quality:lastQuality,loop,completed}},ready:init()}

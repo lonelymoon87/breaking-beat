@@ -3,7 +3,7 @@ import sharp from 'sharp'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {pathToFileURL} from 'node:url'
-const folder='proof/v1.1.0/'
+const folder='proof/v1.1.1/'
 fs.mkdirSync(folder,{recursive:true})
 const b=await chromium.launch({channel:'chrome',args:['--autoplay-policy=no-user-gesture-required']})
 const tiles=[],errors=[]

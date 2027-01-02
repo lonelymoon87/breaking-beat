@@ -45,7 +45,7 @@ def build(i):
  norm+=''.join(':measured_'+k+'='+scan['input_'+k.lower()] for k in ['I','TP','LRA','thresh'])+':offset='+scan['target_offset']+':linear=true'
  gain=0
  for _ in range(7):
-  run(*base,pre+norm+f',volume={gain}dB'+(f',aresample=44100,atrim=end_sample={round(duration*44100)}' if i>=12 else ''),'-ar',44100,'-ac',2,'-b:a','96k',mp3)
+  run(*base,pre+norm+f',volume={gain}dB'+(f',aresample=44100,atrim=end_sample={round(duration*44100)}' if i>=12 else ''),'-ar',44100,'-ac',2,'-b:a','80k',mp3)
   result=loud('-i',mp3,'-af','loudnorm=print_format=json')
   peak=float(result['input_tp']);lufs=float(result['input_i'])
   delta=min(-1.15-peak,-14-lufs)

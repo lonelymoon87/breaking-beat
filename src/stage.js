@@ -1,60 +1,26 @@
 import {ease} from './motion.js'
 import * as T from 'three'
-import {avatar,chair} from './avatar.js'
+import {chair} from './avatar.js'
+import {basic3d} from './basic3d.js'
 const {sin,cos,PI}=Math
 const colors=[[0x5cfff3,0xff57b1],[0xffce85,0xfff8c8],[0xff9271,0xffc77c]]
-export function fallback(canvas){
- const ctx=canvas.getContext('2d')
- return function(p,t,s,age,q){
-  if(canvas.width!==innerWidth*2||canvas.height!==innerHeight*2){canvas.width=innerWidth*2;canvas.height=innerHeight*2}
-  ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height)
-  const m=q.motion,dx=sin(t*.64)*1.4,dy=sin(t*PI/4)*2-m.core*5+(m.nod||0)*65
-  const xy=(x,y)=>[q.x+x*q.height/600,q.y+y*q.height/600]
-  q.joints={Head:xy(dx-15*m.tilt,-182+dy+6*m.tuck),Spine:xy(dx,58+dy)}
-  ctx.translate(q.x*2,q.y*2);ctx.scale(q.height/300,q.height/300)
-  const line=(points,w,color)=>{ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=w;ctx.beginPath();for(let [x,y] of points)ctx.lineTo(x,y);ctx.stroke()}
-  const shirt=[p.male?'#12b6a7':'#ff593e','#6535df','#116454','#25253c'][p.suit],skin='#ffbc95',k=s.code
-  line([[0,44],[0,224]],26,'#24243c')
-  line([[-87,174],[84,174]],32,'#544b85')
-  line([[dx,-76+dy],[0,77]],146,shirt)
-  for(let d of [-1,1]){
-   const side=d<0?'Right':'Left',a=age/s.beats*PI*2
-   const a2=m.arms[d<0?0:1]
-   const y=q.home?60:dy+48-183*a2.show-105*(a2.guard+a2.punch+a2.push)-310*a2.up-205*a2.w-88*(a2.press+a2.wide)-9*m.shrug
-   const x=q.home?55*d:dx+(105+102*a2.w+145*a2.wide-84*a2.press)*d
-   const arm=dy-58-24*(m.shrug+m.solo[d<0?0:1])-9*(1-cos(m.roll))
-   q.joints[side+'UpperArm']=xy(dx+60*d,arm)
-   q.joints[side+'Hand']=xy(x,y)
-   line([[dx+60*d,arm],[103*d,dy-5],[x,y]],41,skin)
-   const leg=m.legs[d<0?0:1]
-   let h=196-60*leg.march-95*leg.knee-64*leg.orbit
-   line([[42*d,82],[51*d,h]],57,'#282344')
-   const angle=leg.pitch+leg.orbit*sin(leg.turn)
-   line([[50*d,h],[88*d,h+37*angle]],42,'white')
-   q.joints[side+'Foot']=xy(58*d,h)
-
-  }
-  ctx.save();ctx.translate(...[dx-15*m.tilt,-182+dy+6*m.tuck]);ctx.rotate(-.435*m.tilt)
-  line([[0,-12],[0,-24]],159,'#312653');line([[0,0],[0,8]],149,skin)
-  for(let d of [-1,1])line([[d*28+26*m.yaw,-7],[d*28+26*m.yaw,6]],13,'#251735')
-  line([[-11,28],[0,34],[11,28]],6,'#862e44');ctx.restore()
+export function stage(canvas,models,level=0){
+ const options={alpha:true,antialias:!level}
+ const context=name=>canvas.getContext(name,options)||canvas.getContext(name,{alpha:true,antialias:false})
+ const gl2=context('webgl2')
+ const gl=gl2||context('webgl')
+ if(!gl)throw Error('WebGL unavailable')
+ const basic=(!gl2||level>=2||gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)<2)?basic3d(gl):null
+ const renderer=basic?null:new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:!level})
+ if(renderer)renderer.debug.onShaderError=(context,program)=>{
+  throw Error('3D shader failed: '+context.getProgramInfoLog(program))
  }
-}
-export async function stage(canvas,glbs,force=false){if(force)return fallback(canvas)
- const gl=canvas.getContext('webgl2',{alpha:true,antialias:true})
- if(!gl)return fallback(canvas)
- const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true})
+ canvas.dataset.renderer=basic?'basic':level?'lambert':'cel'
  const scene=new T.Scene(),actors=new T.Group(),stage=new T.Group()
  scene.add(actors,stage,new T.HemisphereLight(0xfff5ef,0xa5adff,1.8))
  const light=new T.DirectionalLight(0xffe3d7,2)
  light.position.set(-4,7,2);scene.add(light)
- const models=await Promise.all(glbs.map(async source=>{
-  if(!source.endsWith('.glb'))return avatar(Uint8Array.from(atob(source),a=>a.charCodeAt()).buffer)
-  const response=await fetch(source)
-  if(!response.ok)throw Error('Coach unavailable')
-  return avatar(await response.arrayBuffer())
- }))
- actors.add(chair(),...models.map(m=>m.group))
+ actors.add(chair())
  const cam=new T.PerspectiveCamera(29,1,.1,70),mirror=cam.clone(),rt=new T.WebGLRenderTarget(512,320)
  const u={tex:{value:rt.texture},res:{value:new T.Vector2()},a:{value:new T.Color()},b:{value:new T.Color()},neon:{value:0},pulse:{value:0},time:{value:0},reflect:{value:1}}
  function plane(w,h,frag){
@@ -89,17 +55,21 @@ export async function stage(canvas,glbs,force=false){if(force)return fallback(ca
  const tmp=new T.Object3D()
  const dust=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(Array.from({length:360},(_,i)=>sin(i*173.92)*[7,4,3][i%3]),3)),new T.PointsMaterial({size:.034,transparent:true,opacity:.66,color:0xffedc5}))
  stage.add(dust)
- let quality=3,stalls=0,frames=0,prev=0,zoom=0,yaw=.12,cy=2.74,shot,from,changed
- return function(p,t,s,age,q){
+ let quality=level||basic?0:3,stalls=0,frames=0,prev=0,zoom=0,yaw=.12,cy=2.74,shot,from,changed
+ if(level||basic)stage.visible=false
+ function draw(p,t,s,age,q){
   if(gl.isContextLost())throw Error('WebGL context lost')
   const now=performance.now(),ms=now-prev;prev=now
   if(ms<100&&ms>23)stalls++
   if(++frames>150){if(stalls>23&&quality>0)quality--;frames=stalls=0}
-  const W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio,quality?2:1.5)
+  const W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio,quality?2:1.5,Math.sqrt(4096000/(W*H)))
   if(canvas.width!==Math.floor(W*dpr)||canvas.height!==Math.floor(H*dpr)){
-   renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);renderer.getDrawingBufferSize(u.res.value)
+   if(basic){canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr)}
+   else{renderer.setPixelRatio(dpr);renderer.setSize(W,H,false);renderer.getDrawingBufferSize(u.res.value)}
   }
   const m=models[p.male]
+  if(m.group.parent!==actors)actors.add(m.group)
+  if(level||basic)m.mesh.userData.simplify()
   models.forEach(o=>o.group.visible=o===m)
   m.pose(p,t,s,age,q)
   const target=q.home?(q.focus?[[.87,.12,3.73],[.48,-.25,3.05],[.79,.07,3.49],[0,.57,2.71]][p.track]:[0,.12,2.74]):
@@ -113,28 +83,32 @@ export async function stage(canvas,glbs,force=false){if(force)return fallback(ca
   const center=new T.Vector3(0,cy,.26)
   cam.position.set(sin(yaw),.14-.1*zoom,cos(yaw));cam.position.normalize().multiplyScalar(dist).add(center)
   cam.lookAt(center);cam.setViewOffset(W,H,W/2-q.x,q.mirror?0:H/2-q.y,W,H)
-  const theme=q.theme,pulse=q.home?.15:Math.exp(-4*(t-Math.floor(t)))
-  u.pulse.value=pulse;u.neon.value=+(theme===0);u.a.value.setHex(colors[theme][0]);u.b.value.setHex(colors[theme][1]);u.time.value=t*.64
-  light.color.copy(u.b.value);light.intensity=1.43+pulse
-  bars.visible=q.home||!theme;bars.material.opacity=q.home?.32:.73;dust.visible=!!theme;beam.visible=quality>=2
-  dust.position.set(.71*sin(.21*t),3+.39*sin(t*.26),-2.14);dust.rotation.z=.06*t
-  if(bars.visible)for(let i=0;i<44;i++){
-   let j=i%22,d=i<22?-1:1,h=.24+(.88+.59*pulse)*(1+.71*sin(t*2.1+d*j*.55))
-   if(q.home){
-    const energy=q.bins?(q.bins[1+2*j]/255)**2:.18+.08*cos(2*PI*t-.28*j)
-    h=.12+.75*energy
+  if(basic)basic(actors,cam)
+  else{
+   const theme=q.theme,pulse=q.home?.15:Math.exp(-4*(t-Math.floor(t)))
+   u.pulse.value=pulse;u.neon.value=+(theme===0);u.a.value.setHex(colors[theme][0]);u.b.value.setHex(colors[theme][1]);u.time.value=t*.64
+   light.color.copy(u.b.value);light.intensity=1.43+pulse
+   bars.visible=q.home||!theme;bars.material.opacity=q.home?.32:.73;dust.visible=!!theme;beam.visible=quality>=2
+   dust.position.set(.71*sin(.21*t),3+.39*sin(t*.26),-2.14);dust.rotation.z=.06*t
+   if(bars.visible)for(let i=0;i<44;i++){
+    let j=i%22,d=i<22?-1:1,h=.24+(.88+.59*pulse)*(1+.71*sin(t*2.1+d*j*.55))
+    if(q.home){
+     const energy=q.bins?(q.bins[1+2*j]/255)**2:.18+.08*cos(2*PI*t-.28*j)
+     h=.12+.75*energy
+    }
+    tmp.position.set(d*(2.68+j*.27),.18+h/2,-3.24);tmp.scale.set(.093,h,.135);tmp.updateMatrix()
+    bars.setMatrixAt(i,tmp.matrix);bars.setColorAt(i,d<0?u.a.value:u.b.value)
    }
-   tmp.position.set(d*(2.68+j*.27),.18+h/2,-3.24);tmp.scale.set(.093,h,.135);tmp.updateMatrix()
-   bars.setMatrixAt(i,tmp.matrix);bars.setColorAt(i,d<0?u.a.value:u.b.value)
+   bars.instanceMatrix.needsUpdate=true;if(bars.instanceColor)bars.instanceColor.needsUpdate=true
+   u.reflect.value=quality===3?theme===1?.45:1:0
+   if(quality===3){
+    mirror.copy(cam);mirror.position.y*=-1;mirror.lookAt(0,-center.y,center.z)
+    mirror.setViewOffset(W,H,W/2-q.x,q.y-H/2,W,H)
+    stage.visible=false;renderer.setRenderTarget(rt);renderer.render(scene,mirror);renderer.setRenderTarget(null);stage.visible=true
+   }
+   renderer.render(scene,cam)
   }
-  bars.instanceMatrix.needsUpdate=true;if(bars.instanceColor)bars.instanceColor.needsUpdate=true
-  u.reflect.value=quality===3?theme===1?.45:1:0
-  if(quality===3){
-   mirror.copy(cam);mirror.position.y*=-1;mirror.lookAt(0,-center.y,center.z)
-   mirror.setViewOffset(W,H,W/2-q.x,q.y-H/2,W,H)
-   stage.visible=false;renderer.setRenderTarget(rt);renderer.render(scene,mirror);renderer.setRenderTarget(null);stage.visible=true
-  }
-  renderer.render(scene,cam)
+  if(gl.isContextLost())throw Error('WebGL context lost')
   q.joints={}
   for(const name of ['Head','Spine','LeftUpperArm','RightUpperArm','RightLowerArm','LeftLowerArm','LeftHand','RightHand','LeftFoot','RightFoot']){
    const pt=m.bones[name].getWorldPosition(new T.Vector3()).project(cam)
@@ -143,4 +117,16 @@ export async function stage(canvas,glbs,force=false){if(force)return fallback(ca
   q.sample=()=>Object.fromEntries(['Head','Spine','LeftShoulder','RightShoulder','LeftUpperArm','RightUpperArm','RightLowerArm','LeftLowerArm','LeftHand','RightHand','LeftFoot','RightFoot'].map(n=>[n,m.bones[n].quaternion.toArray()]))
   return quality
  }
+ draw.lost=()=>gl.isContextLost()
+ draw.dispose=()=>{
+  scene.traverse(o=>{
+   o.geometry?.dispose()
+   o.material?.dispose()
+   o.skeleton?.dispose()
+  })
+  rt.dispose()
+  renderer?.dispose()
+  if(!gl.isContextLost())gl.getExtension('WEBGL_lose_context')?.loseContext()
+ }
+ return draw
 }
