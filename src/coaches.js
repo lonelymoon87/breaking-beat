@@ -4,10 +4,17 @@ import {deadline} from './deadline.js'
 // Time out stalled transfers, not slow ones. A living 15 KB/s connection
 // can take over a minute to deliver a coach alongside the other assets.
 async function download(source,size,retry,progress){
- const controller=new AbortController(),url=new URL(source,location.href)
+ const url=new URL(source,location.href)
+ const early=window.beatCoachRequest
+ if(early){
+  delete window.beatCoachRequest
+  if(early.url!==url.href)early.controller.abort()
+ }
+ const reuse=early?.url===url.href&&!retry
+ const controller=reuse?early.controller:new AbortController()
  if(retry)url.searchParams.set('retry',Date.now()+'-'+retry)
  try{
-  const response=await deadline(fetch(url.href,{signal:controller.signal,cache:retry?'reload':'default',priority:'high'}),20000)
+  const response=await deadline(reuse?early.response:fetch(url.href,{signal:controller.signal,cache:retry?'reload':'default',priority:'high'}),20000)
   if(!response.ok)throw Error('HTTP '+response.status)
   const reader=response.body?.getReader()
   let bytes
@@ -35,7 +42,7 @@ async function download(source,size,retry,progress){
 
 export function coachLoader(assets,report){
  const models=[],pending=[],attempts=[],progress=[]
- function load(id){
+ function load(id,onBytes){
   if(models[id])return Promise.resolve(models[id])
   if(pending[id])return pending[id]
   const source=assets.models[id]
@@ -46,6 +53,7 @@ export function coachLoader(assets,report){
     try{
      const bytes=assets.web?await download(source,assets.modelBytes[id],attempts[id]||0,notify):
       Uint8Array.from(atob(source),ch=>ch.charCodeAt()).buffer
+     onBytes?.()
      notify(1)
      const model=await deadline(avatar(bytes),15000)
      return models[id]=model

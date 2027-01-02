@@ -50,8 +50,35 @@ const webHead=[
  tags('property','og:',{type:'website',site_name:'Breaking Beat',url,...social,'image:width':'1600','image:height':'1000'}),
  tags('name','twitter:',{card:'summary_large_image',...social})
 ].join('\n')
+// Run before the main bundle arrives. Resolve saved choices first to avoid
+// fetching the default model and studio when the player selected others.
+function preload(models,images){
+ let p
+ try{p=JSON.parse(localStorage.getItem('breaking-beat.preferences'))}catch{}
+ const id=p?.male??p?.coach??p?.coachId
+ const coach=Number([1,'1',true,'alto'].includes(id))
+ const bg=Number.isInteger(p?.bg)&&images[p.bg]?p.bg:[1,2,0][p?.tier]??2
+ function link(as,href,priority){
+  const el=document.createElement('link')
+  el.rel='preload';el.as=as;el.href=href;el.fetchPriority=priority
+  if(as==='fetch')el.crossOrigin='anonymous'
+  document.head.append(el)
+ }
+ // WebKit issues another transfer for fetch() while a fetch preload is
+ // in flight. Hand its response stream to the loader instead.
+ if(navigator.vendor==='Apple Computer, Inc.'){
+  const url=new URL(models[coach],document.baseURI).href
+  const controller=new AbortController()
+  const response=fetch(url,{signal:controller.signal,priority:'high'})
+  response.catch(()=>{}) // the loader handles a rejection after the bundle arrives
+  window.beatCoachRequest={url,response,controller}
+ }else link('fetch',models[coach],'high')
+ link('image',images[bg],'low')
+}
 function html(assets){
- const doc=assets.web?page.replace('<!--INTRO-->',template(read('src/intro.html'),escape)).replace(/<meta name="description"[^>]*><!--WEB-->/,webHead):page.replace('<!--WEB-->','').replace('<!--INTRO-->','')
+ const hints=assets.web?`<script>(${preload})(${JSON.stringify(assets.models)},${JSON.stringify(assets.images)})</script>`:''
+
+ const doc=assets.web?page.replace('<!--INTRO-->',template(read('src/intro.html'),escape)).replace(/<meta name="description"[^>]*><!--WEB-->/,()=>hints+webHead.replace('icon-192.png',icons[0].src)):page.replace('<!--WEB-->','').replace('<!--INTRO-->','')
  return doc.replace('/*CODE*/',()=>('const ASSETS='+JSON.stringify(assets)+';'+raw).replace(/<\/script/gi,'<\\/script'))+license
 }
 const backgrounds=STUDIOS.map(({asset})=>'stage-'+asset+'.webp')
@@ -75,9 +102,6 @@ for(const file of models)fs.copyFileSync('assets/'+file,web+'/'+file)
 const portraits=coaches.map(({modelKey})=>'coach-'+modelKey+'.webp')
 for(const file of [...backgrounds,...portraits,'lobby-bgm.mp3'])fs.copyFileSync('assets/'+file,web+'/'+file)
 const fingerprint=name=>name+'?v='+createHash('sha256').update(fs.readFileSync(web+'/'+name)).digest('hex').slice(0,24)
-fs.writeFileSync(web+'/index.html',html({web:true,site:{author:'@lonelymoon87'},
- portraits:portraits.map(fingerprint),models:models.map(fingerprint),modelBytes:models.map(n=>fs.statSync(web+'/'+n).size),
- images:backgrounds.map(fingerprint),songs:files.map(f=>fingerprint('audio/'+f)),lobby:fingerprint('lobby-bgm.mp3')}))
 if(!webOnly){
  fs.copyFileSync('LICENSE',dir+'/LICENSE')
  // A patch release can reuse the approved screenshots instead of resampling animation frames.
@@ -88,6 +112,15 @@ if(!webOnly){
   }
  }else await storeMedia(dir)
 }
+// Detach the broad MP3 rule before setting the nested audio rule:
+// Cloudflare joins values for overlapping paths.
+const immutable='public, max-age=31536000, immutable'
+const headers=['/','/index.html','/manifest.webmanifest','/*.glb','/*.webp','/*.mp3','/*.png','/audio/*.mp3'].map(path=>{
+ const value=path==='/'||path==='/index.html'?'public, max-age=0, must-revalidate':
+  path==='/manifest.webmanifest'?'public, max-age=3600':immutable
+ return path+'\n'+(path.startsWith('/audio/')?'  ! Cache-Control\n':'')+'  Cache-Control: '+value+'\n'
+})
+fs.writeFileSync(web+'/_headers',headers.join('\n'))
 fs.writeFileSync(web+'/CNAME',domain+'\n')
 fs.writeFileSync(web+'/.nojekyll','')
 // Chrome captures animated scenes. Prefer the frozen release artwork when available.
@@ -97,8 +130,11 @@ const icons=[]
 for(const size of [192,512]){
  const src='icon-'+size+'.png'
  await sharp(artwork+'icon.png').resize(size).png({palette:true}).toFile(web+'/'+src)
- icons.push({src,sizes:size+'x'+size,type:'image/png'})
+ icons.push({src:fingerprint(src),sizes:size+'x'+size,type:'image/png'})
 }
+fs.writeFileSync(web+'/index.html',html({web:true,site:{author:'@lonelymoon87'},
+ portraits:portraits.map(fingerprint),models:models.map(fingerprint),modelBytes:models.map(n=>fs.statSync(web+'/'+n).size),
+ images:backgrounds.map(fingerprint),songs:files.map(f=>fingerprint('audio/'+f)),lobby:fingerprint('lobby-bgm.mp3')}))
 const {zhName,enName,taglineZh,taglineEn,pluginId}=brand
 const manifest={id:'./',name:enName+' · '+zhName,short_name:enName,description:taglineZh+' '+taglineEn,lang:'en',start_url:'./',scope:'./',display:'standalone',theme_color:'#191431',background_color:'#191431',icons}
 fs.writeFileSync(web+'/manifest.webmanifest',JSON.stringify(manifest,null,2))

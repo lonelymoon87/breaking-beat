@@ -73,6 +73,9 @@ test('Mobile cold start · 15–150 KB/s, no autoplay, real post-gain audio and 
   },mode)
   row.output=await (await audible()).jsonValue();log('audible')
   assert.deepEqual(await p.evaluate(()=>[window.activation,flat,badStart,!!beat.probe().bones]),[true,false,false,true])
+  const requests=row.events.filter(([,event])=>event.startsWith('request ')).map(([,event])=>event)
+  assert.deepEqual(requests.slice(0,2),['request /luna.glb','request /lobby-bgm.mp3'])
+  assert.equal(requests.filter(n=>n.endsWith('.glb')).length,1)
   assert.equal(row.events[1][1],'requestfinished /luna.glb')
   if(mode==='lobby'){
    await p.evaluate(()=>suspendAudio())

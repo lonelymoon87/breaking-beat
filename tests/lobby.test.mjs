@@ -15,7 +15,8 @@ test('背景音乐 · 全段回对安全源区、整小节与解码接缝',()=>{
  assert.equal(createHash('sha256').update(mp3).digest('hex'),grid.sha256)
  for(const path of ['release/index.html','release/plugin/lobby-bgm.js'])assert.ok(fs.readFileSync(path,'utf8').includes(mp3.toString('base64')))
  const {start,end,fade,samples,rate,pad,offset,bpm,phase,beats}=grid
- assert.ok(start>fade&&end<=56.5*rate&&end-start===samples&&beats===64)
+ assert.ok(mp3.length>=140000&&mp3.length<=190000&&samples/rate>=16&&samples/rate<=24)
+ assert.ok(start>fade&&end<=56.5*rate&&end-start===samples&&beats===28)
  assert.ok(Math.abs(samples*bpm/60/rate-beats)<1e-6&&Math.abs(grid.measuredBpm-bpm)<.01)
  assert.ok(Math.abs((start+offset-pad)/rate+phase-grid.sourcePhase-16*60/bpm)<.005)
  assert.ok(grid.peak< -1&&Math.abs(grid.lufs+15)<.5)
@@ -132,4 +133,35 @@ test('双端 · 自动播放与首次解锁、相位连续、静音持久化、�
    assert.deepEqual(errors,[])
   }finally{await browser.close()}
  }
+})
+
+test('Short groove · 8 gapless passes through real Web Audio without beat drift',async t=>{
+ const engine=process.env.WEBKIT_AUDIO?(await import('playwright')).webkit:chromium
+ const browser=await engine.launch(engine===chromium?{channel:'chrome'}:{})
+ t.after(()=>browser.close())
+ const page=await browser.newPage()
+ const result=await page.evaluate(async({mp3,g})=>{
+  const ctx=new OfflineAudioContext(2,g.samples*8,g.rate)
+  const data=await ctx.decodeAudioData(Uint8Array.from(atob(mp3),c=>c.charCodeAt(0)).buffer)
+  const src=ctx.createBufferSource()
+  src.buffer=data;src.loop=true
+  src.loopStart=g.offset/g.rate;src.loopEnd=(g.offset+g.samples)/g.rate
+  src.connect(ctx.destination);src.start(0,src.loopStart)
+  const audio=await ctx.startRendering()
+  let seam=0,error=0,peak=0
+  for(let c=0;c<2;c++){
+   const channel=audio.getChannelData(c)
+   for(let i=g.samples;i<channel.length;i++){
+    if(i%g.samples===0)seam=Math.max(seam,Math.abs(channel[i]-channel[i-1]))
+    error=Math.max(error,Math.abs(channel[i]-channel[i%g.samples]))
+    peak=Math.max(peak,Math.abs(channel[i]))
+   }
+  }
+  return {rate:data.sampleRate,length:data.length,rendered:audio.length,peak,seam,error}
+ },{mp3:fs.readFileSync('assets/lobby-bgm.mp3','base64'),g:grid})
+ t.diagnostic(JSON.stringify(result))
+ assert.equal(result.rate,grid.rate)
+ assert.equal(result.length,grid.samples+2*grid.pad)
+ assert.equal(result.rendered,grid.samples*8)
+ assert.ok(result.seam<.005&&result.error<.0001&&result.peak>.1&&result.peak<1)
 })

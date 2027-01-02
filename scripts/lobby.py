@@ -23,7 +23,7 @@ def grid(pcm):
 
 src = decode(raw)
 bpm, phase = grid(src)
-beats = 64
+beats = 28
 length = round(rate*beats*60/bpm)
 # Keep the downbeat attack clear of the blend. Mix homologous pre-beat tails.
 start = round(rate*(phase + 16*60/bpm - .085))

@@ -107,7 +107,7 @@ test('Cold start · delayed active GLB stays covered beyond 5s, missing secondar
  await p.tap('#enterSound')
  await p.waitForSelector('#intro',{state:'detached'})
  await check(p)
- assert.deepEqual(await p.evaluate(()=>window.network),[['luna.glb',false],['lobby-bgm.mp3',true]])
+ assert.deepEqual(await p.evaluate(()=>window.network),[['luna.glb',false],['lobby-bgm.mp3',false]])
 })
 test('GLB integrity · corrupt, truncated and offline responses require fresh URLs, manual retry works',async t=>{
  const urls=[]
@@ -170,4 +170,23 @@ test('Main canvas has no flat renderer. A stale GLB with a good header cannot pa
  await check(p)
  assert.equal(requests.length,2)
  assert.match(requests[1],/luna\.glb\?v=[a-f0-9]{24}&retry=/)
+})
+
+test('Pages · revalidate documents, fingerprint icons and bound backdrop size',()=>{
+ const headers=fs.readFileSync(root+'_headers','utf8')
+ const rules=Object.fromEntries(headers.trim().split('\n\n').map(entry=>{
+  const lines=entry.split('\n')
+  return [lines[0],lines.at(-1).trim()]
+ }))
+ for(const key of ['/','/index.html'])assert.equal(rules[key],'Cache-Control: public, max-age=0, must-revalidate')
+ assert.equal(rules['/manifest.webmanifest'],'Cache-Control: public, max-age=3600')
+ for(const key of ['/*.glb','/*.webp','/*.mp3','/*.png','/audio/*.mp3'])assert.equal(rules[key],'Cache-Control: public, max-age=31536000, immutable')
+ assert.ok(!fs.existsSync('release/plugin/_headers'))
+ const {icons}=JSON.parse(fs.readFileSync(root+'manifest.webmanifest'))
+ for(const {src} of icons){
+  const [name,version]=src.split('?v=')
+  assert.equal(version,createHash('sha256').update(fs.readFileSync(root+name)).digest('hex').slice(0,24))
+ }
+ assert.ok(html.includes('href="'+icons[0].src+'"'))
+ for(const src of readAssets(html).images)assert.ok(fs.statSync(root+src.split('?')[0]).size<=80000)
 })

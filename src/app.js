@@ -767,7 +767,7 @@ function paintFrame(ms){
  lastQuality=draw(p,beat,s,age,q)
  pose=q;effects(q,p,beat,s)
 }
-async function prepareStage(){
+async function prepareStage(onBytes){
  if(building)return
  building=true;stageReady=false;pose=null
  const id=p.male,tip=loadingTips($('stageTip'))
@@ -776,7 +776,7 @@ async function prepareStage(){
   retry.hidden=true
   notice(tr('正在加载教练','Loading coach')+' · 0%')
   try{
-   await coaches3d.load(id)
+   await coaches3d.load(id,onBytes)
    for(;;){
     try{
      draw??=createStage()
@@ -817,7 +817,6 @@ async function prepareIntro(){
  const wantsMusic=p.lobby&&!p.muted&&p.volume>0
  // Establish autoplay policy now, without starting a media transfer.
  if(wantsMusic)void sound.lobby.running
- await prepareStage()
  const status=$('introStatus'),actions=$('introActions'),play=$('enterSound')
  const tip=loadingTips($('introTip'))
  const reload=$('introRetry'),mute=$('enterMuted'),scene=theme()
@@ -892,6 +891,14 @@ async function prepareIntro(){
   if(!wantsMusic||sound.lobby.running)return enter(false)
   play.focus({preventScroll:true})
  }
+ // Fetch lobby audio only once the selected coach has passed integrity
+ // checks. Let studio decode and audio overlap Meshopt and shader startup.
+ let pending
+ function beginMedia(){
+  pending??=Promise.all([loadImage().then(update),wantsMusic&&loadMusic().then(update)])
+ }
+ await prepareStage(beginMedia)
+ beginMedia()
  refreshIntro=loaded
  $('introCard').onclick=e=>{
   if(e.target.closest('#introRetry')){
@@ -904,7 +911,7 @@ async function prepareIntro(){
   else if(imageReady&&musicReady)enter(false)
  }
  update()
- await Promise.all([loadImage().then(update),wantsMusic&&loadMusic().then(update)])
+ await pending
  await loaded()
 }
 async function init(){

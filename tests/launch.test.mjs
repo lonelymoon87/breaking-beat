@@ -239,7 +239,7 @@ test('静态 Web · 首屏流量、单曲按需加载、手机与桌面帧率和
  try{
   const manifest=JSON.parse(fs.readFileSync('release/web/manifest.webmanifest'))
   assert.equal(manifest.short_name,brand.enName)
-  for(const i of manifest.icons)assert.ok(fs.existsSync('release/web/'+i.src))
+  for(const i of manifest.icons)assert.ok(fs.existsSync('release/web/'+i.src.split('?')[0]))
   for(const [width,height] of [[390,844],[1280,800]]){
    requests.length=0
    const {page:p,errors}=await open(b,width,height,false,url)
@@ -395,4 +395,27 @@ test('Web 首访 · 静音进入不启动音源，刷新跳过解锁，取消静
  assert.deepEqual(await p.evaluate(()=>[beat.p.muted,audioProbe().count]),[true,0])
  await p.click('#mute')
  await audible(p)
+})
+
+test('Head preload · saved coach and studio requested once, no unused defaults',async t=>{
+ const requests=[],{server,url}=await webServer(requests)
+ t.after(()=>{server.close();server.closeAllConnections()})
+ const b=process.env.WEBKIT_AUDIO?await webkit.launch():await chromium.launch({channel:'chrome'})
+ t.after(()=>b.close())
+ const p=await b.newPage()
+ await p.addInitScript(()=>{
+  localStorage.setItem('breaking-beat.preferences',JSON.stringify({male:1,bg:0}))
+  const fetch=window.fetch
+  window.order=[]
+  window.fetch=(url,...args)=>{
+   if(String(url).includes('lobby-bgm'))order.push(['music',!!window.beat?.probe()?.bones])
+   return fetch(url,...args)
+  }
+ })
+ await p.goto(url+'index.html')
+ await p.evaluate(()=>beat.ready)
+ assert.deepEqual(requests.map(r=>r.file).filter(n=>/\.(glb|webp|mp3)$/.test(n)).sort(),
+  ['alto.glb','lobby-bgm.mp3','stage-neon-studio.webp'])
+ assert.deepEqual(await p.evaluate(()=>order),[['music',false]])
+ assert.ok(await p.evaluate(()=>beat.state.stageReady&&!!beat.probe()?.bones))
 })
