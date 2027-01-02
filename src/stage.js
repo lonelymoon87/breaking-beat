@@ -13,7 +13,7 @@ export function fallback(canvas){
   q.joints={Head:xy(dx-15*m.tilt,-182+dy+6*m.tuck),Spine:xy(dx,58+dy)}
   ctx.translate(q.x*2,q.y*2);ctx.scale(q.height/300,q.height/300)
   const line=(points,w,color)=>{ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=w;ctx.beginPath();for(let [x,y] of points)ctx.lineTo(x,y);ctx.stroke()}
-  const shirt=['#7055ed','#fa8568','#6ca383','#2b2840'][p.suit],skin='#ffbc95',k=s.code
+  const shirt=[p.male?'#12b6a7':'#ff593e','#6535df','#116454','#25253c'][p.suit],skin='#ffbc95',k=s.code
   line([[0,44],[0,224]],26,'#24243c')
   line([[-87,174],[84,174]],32,'#544b85')
   line([[dx,-76+dy],[0,77]],146,shirt)
@@ -48,7 +48,12 @@ export async function stage(canvas,glbs,force=false){if(force)return fallback(ca
  scene.add(actors,stage,new T.HemisphereLight(0xfff5ef,0xa5adff,1.8))
  const light=new T.DirectionalLight(0xffe3d7,2)
  light.position.set(-4,7,2);scene.add(light)
- const models=await Promise.all(glbs.map(x=>avatar(Uint8Array.from(atob(x),a=>a.charCodeAt()).buffer)))
+ const models=await Promise.all(glbs.map(async source=>{
+  if(!source.endsWith('.glb'))return avatar(Uint8Array.from(atob(source),a=>a.charCodeAt()).buffer)
+  const response=await fetch(source)
+  if(!response.ok)throw Error('Coach unavailable')
+  return avatar(await response.arrayBuffer())
+ }))
  actors.add(chair(),...models.map(m=>m.group))
  const cam=new T.PerspectiveCamera(29,1,.1,70),mirror=cam.clone(),rt=new T.WebGLRenderTarget(512,320)
  const u={tex:{value:rt.texture},res:{value:new T.Vector2()},a:{value:new T.Color()},b:{value:new T.Color()},neon:{value:0},pulse:{value:0},time:{value:0},reflect:{value:1}}

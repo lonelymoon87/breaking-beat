@@ -9,6 +9,10 @@ export function setLanguage(lang){
 }
 export const t=(zh,en)=>english?en:zh
 
+export const artStyles=[
+ ['暖彩赛璐珞','Anime Cel'],['潮漫轻网点','Comic Pop'],['柔和粉彩','Soft Pastel']
+]
+
 // A movement keeps its original code and timing in either language.
 // The short version fits inside a single beat on the mobile rail.
 export const movements={

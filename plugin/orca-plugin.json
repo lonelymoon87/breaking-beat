@@ -1,9 +1,9 @@
 {
   "manifestVersion": 2,
   "id": "breaking-beat",
-  "version": "1.0.2",
-  "name": "Breaking Beat · 粉碎节拍",
-  "description": "跟上节拍，打破久坐。Break bad posture. Hit the beat. 60s 3D seated rhythm stretches while your agents run — 24 original tracks, 5-key arcade mode, zero webcam.",
+  "version": "1.1.0",
+  "name": "Breaking Beat",
+  "description": "Break bad posture. Hit the beat. Quick 3D desk workouts to the beat while your agents work. Stretch your neck, arms, core, and legs right from your chair.",
   "license": "MIT",
   "icon": "assets/icon.png",
   "cover": {
@@ -52,8 +52,7 @@
         "id": "game",
         "title": "Breaking Beat",
         "icon": "flag",
-        "entry": "panel.html",
-        "whenHidden": "keep"
+        "entry": "panel.html"
       }
     ]
   }

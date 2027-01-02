@@ -152,7 +152,8 @@ test('Version, branding and metadata across build targets and README files',()=>
   const content=fs.readFileSync(path,'utf8').replace(/\\u([a-f0-9]{4})/gi,(_,n)=>String.fromCharCode(parseInt(n,16)))
   assert.ok(content.includes(brand.version),path)
   assert.ok(!content.includes(['续','命'].join(''))&&!content.includes(['跟着节拍','动一分钟'].join('')),path)
-  if(path==='README.md')assert.doesNotMatch(content.slice(content.indexOf('\n')),/[\u4e00-\u9fff]/)
+  if(path.endsWith('orca-plugin.json'))assert.doesNotMatch(content,/\p{Script=Han}/u)
+  else if(path==='README.md')assert.doesNotMatch(content.slice(content.indexOf('\n')),/[\u4e00-\u9fff]/)
   else assert.ok(content.includes(brand.zhName)&&content.includes(brand.taglineZh),path)
  }
 })

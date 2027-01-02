@@ -127,7 +127,7 @@ export function audio(assets){
   for(const s of c.segments){
    if(s.end<from||s.time>until)continue
    if(!c.game&&s.time>=from-.001)tone(epoch+s.time,s.kind==='rest'?622:730,.22,.075,s.kind==='rest'?370:781)
-   if(!c.game&&s.kind==='hold')for(let j=2;j>=1;j--)bell(s.end-c.step*j,'wood')
+   if(!c.game&&s.kind==='hold')for(let j=Math.min(2,s.beats-1);j>=1;j--)bell(s.end-c.step*j,'wood')
   }
  }
  function mute(p){

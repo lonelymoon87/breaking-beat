@@ -9,7 +9,7 @@ export function portalHtml(html){
    const assets=JSON.parse(json)
    assets.site=false
    const relative=file=>'./'+file
-   for(const k of ['portraits','images','songs'])assets[k]=assets[k].map(relative)
+   for(const k of ['portraits','images','songs','models'])assets[k]=assets[k].map(relative)
    assets.lobby=relative(assets.lobby)
    return 'const ASSETS='+JSON.stringify(assets)+';'
   }).replaceAll(brand.repoUrl,'')

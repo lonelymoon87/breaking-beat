@@ -14,7 +14,7 @@ export function symbol(s){
  if(/Fist|elbowsIn/.test(k))return '◆'
  return '↑'
 }
-export const color=s=>direction(s.code)<0?mint:direction(s.code)>0?pink:s.kind==='rest'?'#c3b9fb':gold
+export const color=s=>direction(s.code)<0?mint:direction(s.code)>0?pink:s.kind==='rest'||s.kind==='reset'?'#c3b9fb':s.kind==='breath'?'#89d9ff':gold
 const caps=Object.fromEntries(lanes.map(([key,icon,letter,col])=>[key,{icon,letter,col}]))
 const gradeColors={PERFECT:'#ffde64',GREAT:'#66ffe6',GOOD:'#a6dfff',BAD:'#ff8b50',MISS:'#ff637b',WRONG:'#ff5263',EARLY:'#ff5263'}
 function context(canvas,w,h){
@@ -50,7 +50,7 @@ export function rail(canvas,r,t,bins,start,change,loop){
  for(let n=Math.max(-4,Math.floor(b)-7);at(n)<=w+12&&n<c.r.chartBeats+2;n++){
   const u=at(n)
   g.fillStyle=n%4?'#ffffff33':'#efddff80';g.fillRect(u,h*.2,n%4?1:3,h*.59)
-  if(u>7&&u<w-7&&(c.game||!c.segments.some(s=>s.kind==='hold'&&s.startBeat+s.beats===n)))text(1+(n+4)%4,u,h*.754,h*.097,n%4?'#dbcff8':white)
+  if(u>7&&u<w-7&&!c.segments.some(s=>s.kind==='hold'&&s.startBeat+s.beats===n))text(1+(n+4)%4,u,h*.754,h*.097,n%4?'#dbcff8':white)
  }
  const active=c.game,zone=active?tr('判定区','HIT ZONE'):tr('节拍','BEAT')
  const tw=Math.min(step-7,small?88:122),th=Math.min(h*.328,56),font=small?16:22
@@ -58,63 +58,59 @@ export function rail(canvas,r,t,bins,start,change,loop){
  box(x-2,h*.17,4,h*.66,mint)
  box(x-tw/2-3,y-th/2-4,tw+6,th+8,'#5dfbdf30',white)
  g.shadowBlur=0
- function tile(u,s,end=false,first=true){
+ function tile(u,s,first=true){
   if(u < -tw/2||u>w+tw/2)return
-  const cap=active&&caps[lane(s.code)],col=active?cap.col:end?gold:color(s),hot=kick*clamp(1-Math.abs(x-u)/step)
+  const cap=active&&caps[lane(s.code)],col=active?cap.col:color(s),hot=kick*clamp(1-Math.abs(x-u)/step)
   g.shadowBlur=6+11*hot;g.shadowColor=col
   box(u-tw/2,y-th/2,tw,th,col,white,11);g.shadowBlur=0
-  const label=end?cap.icon+' '+tr('松！','Release'):active?
+  const label=active?
    (cap.letter==='SPACE'?(small?tr('● 拍','SPACE'):tr('空格','SPACE')):cap.icon+' '+cap.letter):
    symbol(s)+' '+(english?movements[s.code][1]:shortName(s))
   // Workout labels appear when the full tile enters the viewport.
   if(active||u>=tw/2&&u<=w-tw/2)text(label,u,y+1,active?Math.min(th*.63,small?22:30)+hot:font+hot,ink,tw-6)
-  if(!active&&change===s&&first&&!end){
+  if(!active&&change===s&&first){
    const w=small?42:52
    box(u-w/2,y-th/2-21,w,21,white,ink,6)
    text(tr('换招','Next'),u,y-th/2-10,small?13:15,ink)
   }
  }
- const tokens=active?c.notes.filter(n=>n.type!=='end'):c.segments
+ const tokens=active?c.notes:c.cues
  let sustain
+ const markers=[]
  for(const token of tokens){
-  const s=token.s||token
-  if(s.time<start-.001||loop>=0&&s.i!==loop)continue
-  const u=at(token.beat??s.startBeat),end=token.tail??s.end,z=x+(end-t)/c.step*step
+  const s=token.s
+  if(token.type==='end'||s.time<start-.001||loop>=0&&s.i!==loop)continue
+  const u=at(token.beat),z=at(token.beat+(token.type==='hold'?s.beats:0))
   if(z<-tw||u>w+tw)continue
-  const hold=s.kind==='hold',flow=!active&&s.kind==='pulse'&&s.beats>=4&&!s.cycle
-  if(hold&&active&&r.held?.note!==token&&token.t<(c.notes[r.index]?.t??Infinity))continue
-  if(hold||flow){
-   const lit=active&&r.held?.note===token
-   const col=active?caps[token.key].col:color(s)
-   if(lit){g.shadowColor=col;g.shadowBlur=22}
-   box(u,y-th*.31,z-u,th*.62,lit?col:col+'88',col,10)
+  if(token.type==='hold'){
+   const held=active&&r.held?.note===token
+   if(active&&!held&&token.t<(c.notes[r.index]?.t??Infinity))continue
+   const end=token.tail,col=active?caps[token.key].col:color(s)
+   const crossing=t>=token.t&&t<end,lit=held||(!active&&crossing)
+   const progress=clamp((t-token.t)/(end-token.t))
+   // Keep the full span underneath the head and the next tile. The lower
+   // marker stays visible even when release and press share a beat.
+   g.shadowColor=col;g.shadowBlur=lit?17:7
+   box(u,y-th*.32,z-u,th*.64,col+(lit?'b5':'65'),col,8)
+   g.shadowBlur=0
    if(lit){
-    g.shadowBlur=0
-    for(let j=0;j<12;j++){
-     const a=(t*2+j/12)%1
-     g.globalAlpha=1-a
-     box(x+Math.sin(j*4)*a*40,y-a*th*.95,4,5,white)
-    }
-    g.globalAlpha=1
+    box(u,y-th*.32,(z-u)*progress,th*.64,col,null,8)
+    box(x-2,y-th*.39,4,th*.78,white)
    }
    for(let j=u+step*.68;j<z-tw/2;j+=step*.5)if(j>10&&j<w-10)text('❯',j,y,16,white)
-   if(u<=x&&x<z){
-    sustain={s,end,hold}
-    const width=small?132:198,left=Math.max(u+tw/2+7,x-width/2,4)
-    if(left+width<Math.min(z-tw/2-6,w-5)){
-     box(left,y-th*.4,width,th*.8,ink,col,9)
-     text(action(s)+' · '+(end-t).toFixed(1)+'s',left+width/2,y+1,small?15:21,white,width-8)
-     sustain.inline=true
-    }
-   }
-   if(hold&&active)tile(z,s,true)
-   if(hold&&!active&&z>=23&&z<w-23){
-    box(z-20,h*.75-9,40,18,gold,ink,6)
-    text(tr('松！','Release'),z,h*.75,14,ink)
-   }
+   if(crossing)sustain={s,end,progress,col,lit}
+   markers.push({z,col,token})
   }
-  tile(u,s,false,!token.s||token.beat===s.startBeat)
-  if(!active&&s.cycle)for(let j=s.cycle;j<s.beats;j+=s.cycle)tile(at(s.startBeat+j),s,false,false)
+  tile(u,s,token.beat===s.startBeat)
+ }
+ for(const {z,col,token} of markers){
+  const width=Math.min(step-4,active?small?66:92:small?47:68)
+  if(z<width/2||z>w-width/2)continue
+  const label=active?caps[token.key].icon+' '+tr('松开','Release'):tr('结束','End')
+  const endY=h*.749,hh=Math.min(20,h*.13)
+  box(z-2,y+th*.44,4,endY-y-th*.44,col)
+  box(z-width/2,endY-hh/2,width,hh,col,ink,5)
+  text(label,z,endY+.5,Math.min(14,hh*.8),ink,width-4)
  }
  const a=small?64:98
  box(x-a/2,h*.063,a,h*.135,mint,null,6);text(zone,x,h*.134,small?11:14,ink)
@@ -142,16 +138,19 @@ export function rail(canvas,r,t,bins,start,change,loop){
    g.globalAlpha=1
   }
  }
- if(sustain&&!sustain.inline){
-  const {s,end,hold}=sustain
-  const label=action(s)+' · '+(end-t).toFixed(1)+'s'+(hold?tr('   → 松！','  → Release'):'')
-  const width=small?218:320
-  const col=active?caps[lane(s.code)].col:color(s)
-  box((w-width)/2,h*.815,width,h*.178,ink,col,10)
-  text(label,w/2,h*.91,small?16:21,col,width-8)
+ if(sustain){
+  const {s,end,progress,col,lit}=sustain
+  const label=action(s)+' · '+(end-t).toFixed(1)+'s'
+  const width=Math.min(w-16,small?264:350),left=(w-width)/2
+  box(left,h*.82,width,h*.17,ink,col,9)
+  const prefix=active?tr('按住','HOLD'):tr('保持','HOLD')
+  text(prefix,left+width*.14,h*.9,small?13:16,col,width*.23)
+  text(label,left+width*.61,h*.9,small?15:20,white,width*.7)
+  box(left+9,h*.96,width-18,3,col+'55')
+  if(lit)box(left+9,h*.96,(width-18)*progress,3,col)
  }else{
-  const hint=active?tr('长条按住，看到「松」再松手','Hold until release'):tr('跟着节拍，自然呼吸','Follow the beat, breathe easy')
-  text(hint,w*.5,h*.913,small?12:14,'#e0d7ff')
+  const hint=active?tr('长条按住，尾标过线松手','Hold until the end marker reaches the line'):tr('长条保持到结束，短块跟拍','Hold through the bar. Follow short cues on the beat.')
+  text(hint,w*.5,h*.913,small?12:14,'#e0d7ff',w-14)
  }
 }
 export function effects(q,p,t,s){

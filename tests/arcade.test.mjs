@@ -38,7 +38,7 @@ test('反乱按 · 左拍错按右键或空格立即消耗，空拍两次断连�
   assert.deepEqual([r.index,r.score],[3,2000])
  }
  const r=new Round(arms)
- for(const n of arms.notes.slice(0,12))r.input(n.t,true,n.key)
+ for(const n of arms.notes.slice(0,12))r.input(n.t,n.type!=='end',n.key)
  const next=arms.notes[12].t
  assert.equal(r.fever,12)
  for(const [i,dt] of [.5,.35].entries()){
@@ -46,7 +46,7 @@ test('反乱按 · 左拍错按右键或空格立即消耗，空拍两次断连�
   assert.deepEqual([r.last.grade,r.fever,r.combo,r.counts.BAD],['BAD',9-i*3,i?0:12,i+1])
  }
  r.input(next-.165,true,'up');assert.equal(r.counts.BAD,2)
- r.input(next-.135,true,'center');assert.equal(r.last.grade,'GOOD');assert.equal(r.score,12600)
+ r.input(next-.135,true,arms.notes[12].key);assert.equal(r.last.grade,'GOOD');assert.equal(r.score,12600)
  const mash=new Round(arms)
  for(let t=arms.start;t<arms.stop;t+=.04){
   for(const k of ['left','up','center','down','right']){mash.input(t,true,k);mash.input(t,false,k)}
@@ -66,7 +66,8 @@ test('长条 · 同键独立触点、早松、松键窗口、超时与最易漏�
   else assert.ok(r.combo===2&&r.last.release&&r.score>=1750)
  }
  const r=new Round(c)
- r.input(head.t,true,'center');r.tick(tail.t+.2)
+ r.input(head.t,true,'center');r.tick(tail.t)
+ assert.equal(c.notes[r.index].type,'tap') // The next cue owns this beat too.
  assert.deepEqual([r.index,r.counts.WRONG,r.counts.MISS],[2,1,0])
 })
 async function setup(t,viewport,hasTouch=false){

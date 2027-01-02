@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "{{pluginId}}",
   "version": "{{version}}",
-  "name": "{{enName}} · {{zhName}}",
+  "name": "{{enName}}",
   "description": "{{description}}",
   "license": "MIT",
   "icon": "assets/icon.png",
@@ -52,8 +52,7 @@
         "id": "game",
         "title": "{{enName}}",
         "icon": "flag",
-        "entry": "panel.html",
-        "whenHidden": "keep"
+        "entry": "panel.html"
       }
     ]
   }

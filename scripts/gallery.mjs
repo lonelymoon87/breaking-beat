@@ -86,7 +86,7 @@ try{
   }
   await page.click('#dress');await choose('suit',2);await choose('bg',1);await choose('head',3)
   await shot('shot-coach-style'+suffix)
-  await choose('suit',0);await choose('bg',3);await choose('head',1);await page.click('#close')
+  await choose('suit',1);await choose('bg',2);await choose('head',1);await page.click('#close')
   await page.evaluate(s=>Object.assign(beat.p,s),sample)
   await page.click('#stats')
   await page.locator('.heat button').last().click()
@@ -116,21 +116,22 @@ try{
    if(game){
     await page.click('#mode');await choose('tier',2)
     await page.click('#coach');await choose('male',1);await page.click('#close')
+    await page.click('#dress');await choose('suit',3);await choose('bg',3);await page.click('#close')
    }
    await start()
    const step=await page.evaluate(()=>beat.state.c.step)
    for(let frame=0;frame<48;frame++){
-    await seek((game?40:8)+frame/12/step)
+    await seek((game?34:8)+frame/12/step)
     await page.screenshot({path:frames+'/'+frame+'.jpg',quality:94})
    }
    const file=dir+'demo-'+(game?'rhythm':'workout')+(zh?'-zh':'')+'.gif'
    execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','12','-i',frames+'/%d.jpg','-filter_complex','scale=800:500:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle','-loop','0',file])
    console.log(file)
    if(game){
-    await seek(52.04)
+    await seek(50.48)
     if(zh)await shot('shot-rhythm-zh')
     await page.setViewportSize(phone)
-    await seek(96.04)
+    await seek(74.47)
     await shot('shot-mobile-rhythm'+suffix,true)
     await page.setViewportSize(desktop)
    }

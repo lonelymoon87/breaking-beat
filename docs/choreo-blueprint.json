@@ -1,5 +1,5 @@
 {
- "version": "1.0.2",
+ "version": "1.1.0",
  "generatedBy": "scripts/choreo.mjs",
  "tracks": [
   {
@@ -117,7 +117,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -139,7 +139,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -161,7 +161,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -183,7 +183,7 @@
      "beats": 4,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "hold",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -228,7 +228,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -250,7 +250,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -272,7 +272,7 @@
      "beats": 4,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "hold",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -317,7 +317,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -339,7 +339,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -361,7 +361,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     }
    ]
@@ -385,7 +385,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -396,7 +396,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -407,7 +407,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -418,7 +418,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -429,7 +429,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -440,7 +440,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -451,7 +451,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -462,7 +462,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -484,7 +484,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -506,7 +506,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -517,7 +517,7 @@
      "beats": 2,
      "name": "向左看",
      "cue": "保持平视，轻轻向左转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -528,7 +528,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -539,7 +539,7 @@
      "beats": 2,
      "name": "向右看",
      "cue": "保持平视，轻轻向右转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -550,7 +550,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -561,7 +561,7 @@
      "beats": 2,
      "name": "抬左肩",
      "cue": "左肩抬起，右肩放松",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -572,7 +572,7 @@
      "beats": 2,
      "name": "抬右肩",
      "cue": "右肩抬起，左肩放松",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -583,7 +583,7 @@
      "beats": 2,
      "name": "抬左肩",
      "cue": "左肩抬起，右肩放松",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -594,7 +594,7 @@
      "beats": 2,
      "name": "抬右肩",
      "cue": "右肩抬起，左肩放松",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -605,7 +605,7 @@
      "beats": 4,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "hold",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -627,7 +627,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -649,7 +649,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -660,7 +660,7 @@
      "beats": 2,
      "name": "扩胸",
      "cue": "双肘微微后拉，胸口打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -671,7 +671,7 @@
      "beats": 2,
      "name": "放松双肩",
      "cue": "双肘回到身侧",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -682,7 +682,7 @@
      "beats": 2,
      "name": "扩胸",
      "cue": "双肘微微后拉，胸口打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -693,7 +693,7 @@
      "beats": 2,
      "name": "放松双肩",
      "cue": "双肘回到身侧",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -704,7 +704,7 @@
      "beats": 2,
      "name": "收下巴",
      "cue": "眼睛平视，下巴轻轻后收",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -715,7 +715,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -726,7 +726,7 @@
      "beats": 2,
      "name": "收下巴",
      "cue": "眼睛平视，下巴轻轻后收",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -737,7 +737,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -771,7 +771,7 @@
      "beats": 4,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "hold",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -782,7 +782,7 @@
      "beats": 2,
      "name": "向左看",
      "cue": "保持平视，轻轻向左转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -793,7 +793,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -804,7 +804,7 @@
      "beats": 2,
      "name": "向右看",
      "cue": "保持平视，轻轻向右转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -815,7 +815,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -850,7 +850,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -861,7 +861,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -872,7 +872,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -883,7 +883,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -894,7 +894,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -905,7 +905,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -916,7 +916,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -927,7 +927,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1004,7 +1004,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1015,7 +1015,7 @@
      "beats": 2,
      "name": "向左看",
      "cue": "保持平视，轻轻向左转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1026,7 +1026,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1037,7 +1037,7 @@
      "beats": 2,
      "name": "向右看",
      "cue": "保持平视，轻轻向右转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1048,7 +1048,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1059,7 +1059,7 @@
      "beats": 2,
      "name": "向左看",
      "cue": "保持平视，轻轻向左转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1070,7 +1070,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1081,7 +1081,7 @@
      "beats": 2,
      "name": "向右看",
      "cue": "保持平视，轻轻向右转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1092,7 +1092,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1103,7 +1103,7 @@
      "beats": 2,
      "name": "扩胸",
      "cue": "双肘微微后拉，胸口打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1114,7 +1114,7 @@
      "beats": 2,
      "name": "放松双肩",
      "cue": "双肘回到身侧",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1125,7 +1125,7 @@
      "beats": 2,
      "name": "扩胸",
      "cue": "双肘微微后拉，胸口打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1136,7 +1136,7 @@
      "beats": 2,
      "name": "放松双肩",
      "cue": "双肘回到身侧",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1158,7 +1158,7 @@
      "beats": 1,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1180,7 +1180,7 @@
      "beats": 1,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1202,7 +1202,7 @@
      "beats": 1,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1224,7 +1224,7 @@
      "beats": 1,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1235,7 +1235,7 @@
      "beats": 2,
      "name": "抬左肩",
      "cue": "左肩抬起，右肩放松",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1246,7 +1246,7 @@
      "beats": 2,
      "name": "抬右肩",
      "cue": "右肩抬起，左肩放松",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1257,7 +1257,7 @@
      "beats": 2,
      "name": "抬左肩",
      "cue": "左肩抬起，右肩放松",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1268,7 +1268,7 @@
      "beats": 2,
      "name": "抬右肩",
      "cue": "右肩抬起，左肩放松",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1279,7 +1279,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1290,7 +1290,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1301,7 +1301,7 @@
      "beats": 2,
      "name": "耸肩",
      "cue": "双肩轻轻抬起",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1312,7 +1312,7 @@
      "beats": 2,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1323,7 +1323,7 @@
      "beats": 2,
      "name": "收下巴",
      "cue": "眼睛平视，下巴轻轻后收",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1334,7 +1334,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1345,7 +1345,7 @@
      "beats": 2,
      "name": "收下巴",
      "cue": "眼睛平视，下巴轻轻后收",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1356,7 +1356,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1378,7 +1378,7 @@
      "beats": 1,
      "name": "放松双肩",
      "cue": "双肘回到身侧",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1400,7 +1400,7 @@
      "beats": 1,
      "name": "放松双肩",
      "cue": "双肘回到身侧",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1411,7 +1411,7 @@
      "beats": 2,
      "name": "扩胸",
      "cue": "双肘微微后拉，胸口打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1422,7 +1422,7 @@
      "beats": 2,
      "name": "放松双肩",
      "cue": "双肘回到身侧",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1433,7 +1433,7 @@
      "beats": 2,
      "name": "向左看",
      "cue": "保持平视，轻轻向左转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1444,7 +1444,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1455,7 +1455,7 @@
      "beats": 2,
      "name": "向右看",
      "cue": "保持平视，轻轻向右转头",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1466,7 +1466,7 @@
      "beats": 2,
      "name": "头回正",
      "cue": "头回正，目视前方",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1510,7 +1510,7 @@
      "beats": 1,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1554,7 +1554,7 @@
      "beats": 1,
      "name": "放下双肩",
      "cue": "呼气，放下双肩",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     }
    ]
@@ -1578,7 +1578,7 @@
      "beats": 4,
      "name": "缓缓吸气",
      "cue": "坐稳，腹部自然起伏",
-     "kind": "move",
+     "kind": "breath",
      "handsBusy": false
     },
     {
@@ -1589,7 +1589,7 @@
      "beats": 4,
      "name": "缓缓呼气",
      "cue": "缓缓吐气，肩颈放松",
-     "kind": "move",
+     "kind": "breath",
      "handsBusy": false
     },
     {
@@ -1611,7 +1611,7 @@
      "beats": 8,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1633,7 +1633,7 @@
      "beats": 6,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1655,7 +1655,7 @@
      "beats": 6,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1666,7 +1666,7 @@
      "beats": 4,
      "name": "缓缓吸气",
      "cue": "坐稳，腹部自然起伏",
-     "kind": "move",
+     "kind": "breath",
      "handsBusy": false
     },
     {
@@ -1677,7 +1677,7 @@
      "beats": 4,
      "name": "缓缓呼气",
      "cue": "缓缓吐气，肩颈放松",
-     "kind": "move",
+     "kind": "breath",
      "handsBusy": false
     },
     {
@@ -1699,7 +1699,7 @@
      "beats": 6,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1710,7 +1710,7 @@
      "beats": 4,
      "name": "缓缓吸气",
      "cue": "坐稳，腹部自然起伏",
-     "kind": "move",
+     "kind": "breath",
      "handsBusy": false
     },
     {
@@ -1721,7 +1721,7 @@
      "beats": 4,
      "name": "缓缓呼气",
      "cue": "缓缓吐气，肩颈放松",
-     "kind": "move",
+     "kind": "breath",
      "handsBusy": false
     },
     {
@@ -1743,7 +1743,7 @@
      "beats": 6,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1754,7 +1754,7 @@
      "beats": 4,
      "name": "缓缓吸气",
      "cue": "坐稳，腹部自然起伏",
-     "kind": "move",
+     "kind": "breath",
      "handsBusy": false
     },
     {
@@ -1765,7 +1765,7 @@
      "beats": 4,
      "name": "缓缓呼气",
      "cue": "缓缓吐气，肩颈放松",
-     "kind": "move",
+     "kind": "breath",
      "handsBusy": false
     }
    ]
@@ -1800,7 +1800,7 @@
      "beats": 6,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1822,7 +1822,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1833,7 +1833,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1844,7 +1844,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1855,7 +1855,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1866,7 +1866,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1877,7 +1877,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1888,7 +1888,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1899,7 +1899,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1910,7 +1910,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1932,7 +1932,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1954,7 +1954,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1965,7 +1965,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1976,7 +1976,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -1987,7 +1987,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -1998,7 +1998,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2009,7 +2009,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -2020,7 +2020,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2031,7 +2031,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -2042,7 +2042,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2064,7 +2064,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2086,7 +2086,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2108,7 +2108,7 @@
      "beats": 6,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     }
    ]
@@ -2143,7 +2143,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2165,7 +2165,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2187,7 +2187,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2209,7 +2209,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2231,7 +2231,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2253,7 +2253,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2264,7 +2264,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -2275,7 +2275,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2286,7 +2286,7 @@
      "beats": 2,
      "name": "轻轻收紧",
      "cue": "轻轻向上提，不憋气",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -2297,7 +2297,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2319,7 +2319,7 @@
      "beats": 6,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2341,7 +2341,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2363,7 +2363,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2385,7 +2385,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2407,7 +2407,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2429,7 +2429,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2451,7 +2451,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2473,7 +2473,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2495,7 +2495,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2517,7 +2517,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2539,7 +2539,7 @@
      "beats": 2,
      "name": "放松",
      "cue": "慢慢松开，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2561,7 +2561,7 @@
      "beats": 4,
      "name": "充分放松",
      "cue": "放松腹部，自然呼吸",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     }
    ]
@@ -2607,7 +2607,7 @@
      "beats": 2,
      "name": "放下双臂",
      "cue": "双手轻放膝上",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2695,7 +2695,7 @@
      "beats": 4,
      "name": "绕腕",
      "cue": "双手轻轻画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -2706,7 +2706,7 @@
      "beats": 4,
      "name": "反向绕腕",
      "cue": "双手反向画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -2717,7 +2717,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2739,7 +2739,7 @@
      "beats": 2,
      "name": "放下双臂",
      "cue": "双手轻放膝上",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2761,7 +2761,7 @@
      "beats": 2,
      "name": "放下双臂",
      "cue": "双手轻放膝上",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2849,7 +2849,7 @@
      "beats": 4,
      "name": "绕腕",
      "cue": "双手轻轻画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -2860,7 +2860,7 @@
      "beats": 4,
      "name": "反向绕腕",
      "cue": "双手反向画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -2871,7 +2871,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2893,7 +2893,7 @@
      "beats": 2,
      "name": "放下双臂",
      "cue": "双手轻放膝上",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     }
    ]
@@ -2917,7 +2917,7 @@
      "beats": 2,
      "name": "举起双臂",
      "cue": "双手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -2928,7 +2928,7 @@
      "beats": 2,
      "name": "放下双臂",
      "cue": "双手轻放膝上",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2939,7 +2939,7 @@
      "beats": 2,
      "name": "举起双臂",
      "cue": "双手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -2950,7 +2950,7 @@
      "beats": 2,
      "name": "放下双臂",
      "cue": "双手轻放膝上",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2961,7 +2961,7 @@
      "beats": 2,
      "name": "举起双臂",
      "cue": "双手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -2972,7 +2972,7 @@
      "beats": 2,
      "name": "放下双臂",
      "cue": "双手轻放膝上",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -2983,7 +2983,7 @@
      "beats": 2,
      "name": "举起双臂",
      "cue": "双手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -2994,7 +2994,7 @@
      "beats": 2,
      "name": "放下双臂",
      "cue": "双手轻放膝上",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3016,7 +3016,7 @@
      "beats": 4,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3027,7 +3027,7 @@
      "beats": 2,
      "name": "W字展臂",
      "cue": "屈肘向两侧打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3038,7 +3038,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3049,7 +3049,7 @@
      "beats": 2,
      "name": "W字展臂",
      "cue": "屈肘向两侧打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3060,7 +3060,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3071,7 +3071,7 @@
      "beats": 2,
      "name": "W字展臂",
      "cue": "屈肘向两侧打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3082,7 +3082,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3093,7 +3093,7 @@
      "beats": 2,
      "name": "W字展臂",
      "cue": "屈肘向两侧打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3104,7 +3104,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3126,7 +3126,7 @@
      "beats": 4,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3137,7 +3137,7 @@
      "beats": 2,
      "name": "张开手掌",
      "cue": "五指自然张开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3148,7 +3148,7 @@
      "beats": 2,
      "name": "勾起手指",
      "cue": "指根伸直，弯曲指尖",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3159,7 +3159,7 @@
      "beats": 2,
      "name": "握拳",
      "cue": "拇指放在外侧",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3170,7 +3170,7 @@
      "beats": 2,
      "name": "翻掌",
      "cue": "双掌向外翻开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3181,7 +3181,7 @@
      "beats": 2,
      "name": "张开手掌",
      "cue": "五指自然张开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3192,7 +3192,7 @@
      "beats": 2,
      "name": "勾起手指",
      "cue": "指根伸直，弯曲指尖",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3203,7 +3203,7 @@
      "beats": 2,
      "name": "握拳",
      "cue": "拇指放在外侧",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3214,7 +3214,7 @@
      "beats": 2,
      "name": "翻掌",
      "cue": "双掌向外翻开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3247,7 +3247,7 @@
      "beats": 2,
      "name": "张开手掌",
      "cue": "五指自然张开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3258,7 +3258,7 @@
      "beats": 2,
      "name": "握拳",
      "cue": "拇指放在外侧",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3269,7 +3269,7 @@
      "beats": 2,
      "name": "张开手掌",
      "cue": "五指自然张开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3280,7 +3280,7 @@
      "beats": 2,
      "name": "握拳",
      "cue": "拇指放在外侧",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3291,7 +3291,7 @@
      "beats": 2,
      "name": "抬腕",
      "cue": "指尖向上",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3302,7 +3302,7 @@
      "beats": 2,
      "name": "压腕",
      "cue": "指尖向下",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3313,7 +3313,7 @@
      "beats": 2,
      "name": "抬腕",
      "cue": "指尖向上",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3324,7 +3324,7 @@
      "beats": 2,
      "name": "压腕",
      "cue": "指尖向下",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3357,7 +3357,7 @@
      "beats": 4,
      "name": "绕腕",
      "cue": "双手轻轻画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3368,7 +3368,7 @@
      "beats": 4,
      "name": "反向绕腕",
      "cue": "双手反向画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3390,7 +3390,7 @@
      "beats": 4,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3412,7 +3412,7 @@
      "beats": 4,
      "name": "放下双臂",
      "cue": "双手轻放膝上",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     }
    ]
@@ -3436,7 +3436,7 @@
      "beats": 2,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3447,7 +3447,7 @@
      "beats": 2,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3458,7 +3458,7 @@
      "beats": 2,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3469,7 +3469,7 @@
      "beats": 2,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3480,7 +3480,7 @@
      "beats": 2,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3491,7 +3491,7 @@
      "beats": 2,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3502,7 +3502,7 @@
      "beats": 2,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3513,7 +3513,7 @@
      "beats": 2,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3524,7 +3524,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3535,7 +3535,7 @@
      "beats": 2,
      "name": "举左臂",
      "cue": "左手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3546,7 +3546,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3557,7 +3557,7 @@
      "beats": 2,
      "name": "举右臂",
      "cue": "右手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3568,7 +3568,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3579,7 +3579,7 @@
      "beats": 2,
      "name": "举左臂",
      "cue": "左手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3590,7 +3590,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3601,7 +3601,7 @@
      "beats": 2,
      "name": "举右臂",
      "cue": "右手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3612,7 +3612,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3623,7 +3623,7 @@
      "beats": 2,
      "name": "张开左手",
      "cue": "左手张开，右手握拳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3634,7 +3634,7 @@
      "beats": 2,
      "name": "张开右手",
      "cue": "右手张开，左手握拳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3645,7 +3645,7 @@
      "beats": 2,
      "name": "张开手掌",
      "cue": "五指自然张开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3744,7 +3744,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3755,7 +3755,7 @@
      "beats": 2,
      "name": "W字展臂",
      "cue": "屈肘向两侧打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3766,7 +3766,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3777,7 +3777,7 @@
      "beats": 2,
      "name": "张开手掌",
      "cue": "五指自然张开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3788,7 +3788,7 @@
      "beats": 2,
      "name": "抬腕",
      "cue": "指尖向上",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3799,7 +3799,7 @@
      "beats": 2,
      "name": "压腕",
      "cue": "指尖向下",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3810,7 +3810,7 @@
      "beats": 2,
      "name": "抬腕",
      "cue": "指尖向上",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3821,7 +3821,7 @@
      "beats": 2,
      "name": "压腕",
      "cue": "指尖向下",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -3832,7 +3832,7 @@
      "beats": 1,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3843,7 +3843,7 @@
      "beats": 1,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3854,7 +3854,7 @@
      "beats": 1,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3865,7 +3865,7 @@
      "beats": 1,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3876,7 +3876,7 @@
      "beats": 1,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3887,7 +3887,7 @@
      "beats": 1,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3898,7 +3898,7 @@
      "beats": 1,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3909,7 +3909,7 @@
      "beats": 1,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -3920,7 +3920,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3931,7 +3931,7 @@
      "beats": 2,
      "name": "举左臂",
      "cue": "左手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3942,7 +3942,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3953,7 +3953,7 @@
      "beats": 2,
      "name": "举右臂",
      "cue": "右手向上伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3964,7 +3964,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3975,7 +3975,7 @@
      "beats": 2,
      "name": "W字展臂",
      "cue": "屈肘向两侧打开",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -3986,7 +3986,7 @@
      "beats": 2,
      "name": "收肘回正",
      "cue": "双肘收回，双拳放在胸前",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -3997,7 +3997,7 @@
      "beats": 2,
      "name": "握拳",
      "cue": "拇指放在外侧",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": true
     },
     {
@@ -4030,7 +4030,7 @@
      "beats": 1,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4041,7 +4041,7 @@
      "beats": 1,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4074,7 +4074,7 @@
      "beats": 1,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4085,7 +4085,7 @@
      "beats": 1,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4118,7 +4118,7 @@
      "beats": 2,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4129,7 +4129,7 @@
      "beats": 2,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4140,7 +4140,7 @@
      "beats": 2,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4151,7 +4151,7 @@
      "beats": 2,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4162,7 +4162,7 @@
      "beats": 1,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4173,7 +4173,7 @@
      "beats": 1,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4206,7 +4206,7 @@
      "beats": 1,
      "name": "出左拳",
      "cue": "右拳护胸，左拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4217,7 +4217,7 @@
      "beats": 1,
      "name": "出右拳",
      "cue": "左拳护胸，右拳向前",
-     "kind": "move",
+     "kind": "pulse",
      "handsBusy": false
     },
     {
@@ -4329,7 +4329,7 @@
      "beats": 4,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4362,7 +4362,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4384,7 +4384,7 @@
      "beats": 4,
      "name": "左脚画圈",
      "cue": "顺时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4395,7 +4395,7 @@
      "beats": 4,
      "name": "左脚反绕",
      "cue": "逆时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4406,7 +4406,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4428,7 +4428,7 @@
      "beats": 4,
      "name": "右脚画圈",
      "cue": "顺时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4439,7 +4439,7 @@
      "beats": 4,
      "name": "右脚反绕",
      "cue": "逆时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4450,7 +4450,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4472,7 +4472,7 @@
      "beats": 4,
      "name": "左脚画圈",
      "cue": "顺时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4483,7 +4483,7 @@
      "beats": 4,
      "name": "左脚反绕",
      "cue": "逆时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4494,7 +4494,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4516,7 +4516,7 @@
      "beats": 4,
      "name": "右脚画圈",
      "cue": "顺时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4527,7 +4527,7 @@
      "beats": 4,
      "name": "右脚反绕",
      "cue": "逆时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4538,7 +4538,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     }
    ]
@@ -4562,7 +4562,7 @@
      "beats": 2,
      "name": "勾脚",
      "cue": "脚跟贴地，抬起前掌",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4573,7 +4573,7 @@
      "beats": 2,
      "name": "绷脚",
      "cue": "前掌下压，脚背伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4584,7 +4584,7 @@
      "beats": 2,
      "name": "勾脚",
      "cue": "脚跟贴地，抬起前掌",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4595,7 +4595,7 @@
      "beats": 2,
      "name": "绷脚",
      "cue": "前掌下压，脚背伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4606,7 +4606,7 @@
      "beats": 2,
      "name": "勾脚",
      "cue": "脚跟贴地，抬起前掌",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4617,7 +4617,7 @@
      "beats": 2,
      "name": "绷脚",
      "cue": "前掌下压，脚背伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4628,7 +4628,7 @@
      "beats": 2,
      "name": "勾脚",
      "cue": "脚跟贴地，抬起前掌",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4639,7 +4639,7 @@
      "beats": 2,
      "name": "绷脚",
      "cue": "前掌下压，脚背伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4672,7 +4672,7 @@
      "beats": 2,
      "name": "勾左脚尖",
      "cue": "左脚尖上勾，右脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4683,7 +4683,7 @@
      "beats": 2,
      "name": "勾右脚尖",
      "cue": "右脚尖上勾，左脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4694,7 +4694,7 @@
      "beats": 2,
      "name": "勾左脚尖",
      "cue": "左脚尖上勾，右脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4705,7 +4705,7 @@
      "beats": 2,
      "name": "勾右脚尖",
      "cue": "右脚尖上勾，左脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4716,7 +4716,7 @@
      "beats": 2,
      "name": "勾左脚尖",
      "cue": "左脚尖上勾，右脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4727,7 +4727,7 @@
      "beats": 2,
      "name": "勾右脚尖",
      "cue": "右脚尖上勾，左脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4738,7 +4738,7 @@
      "beats": 2,
      "name": "勾左脚尖",
      "cue": "左脚尖上勾，右脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4749,7 +4749,7 @@
      "beats": 2,
      "name": "勾右脚尖",
      "cue": "右脚尖上勾，左脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4760,7 +4760,7 @@
      "beats": 2,
      "name": "踮脚",
      "cue": "前掌着地，提起脚跟",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4771,7 +4771,7 @@
      "beats": 2,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4782,7 +4782,7 @@
      "beats": 2,
      "name": "踮脚",
      "cue": "前掌着地，提起脚跟",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4793,7 +4793,7 @@
      "beats": 2,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4815,7 +4815,7 @@
      "beats": 2,
      "name": "绷脚",
      "cue": "前掌下压，脚背伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4826,7 +4826,7 @@
      "beats": 2,
      "name": "踮脚",
      "cue": "前掌着地，提起脚跟",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4837,7 +4837,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4848,7 +4848,7 @@
      "beats": 2,
      "name": "抬左膝",
      "cue": "左脚离地，右脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4859,7 +4859,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4870,7 +4870,7 @@
      "beats": 2,
      "name": "抬右膝",
      "cue": "右脚离地，左脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4881,7 +4881,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4892,7 +4892,7 @@
      "beats": 2,
      "name": "抬左膝",
      "cue": "左脚离地，右脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4903,7 +4903,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4914,7 +4914,7 @@
      "beats": 2,
      "name": "抬右膝",
      "cue": "右脚离地，左脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4925,7 +4925,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -4947,7 +4947,7 @@
      "beats": 4,
      "name": "左脚画圈",
      "cue": "顺时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4958,7 +4958,7 @@
      "beats": 4,
      "name": "左脚反绕",
      "cue": "逆时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -4980,7 +4980,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5002,7 +5002,7 @@
      "beats": 4,
      "name": "右脚画圈",
      "cue": "顺时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5013,7 +5013,7 @@
      "beats": 4,
      "name": "右脚反绕",
      "cue": "逆时针画圈",
-     "kind": "pulse",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5035,7 +5035,7 @@
      "beats": 4,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     }
    ]
@@ -5059,7 +5059,7 @@
      "beats": 2,
      "name": "勾脚",
      "cue": "脚跟贴地，抬起前掌",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5070,7 +5070,7 @@
      "beats": 2,
      "name": "绷脚",
      "cue": "前掌下压，脚背伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5081,7 +5081,7 @@
      "beats": 2,
      "name": "勾脚",
      "cue": "脚跟贴地，抬起前掌",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5092,7 +5092,7 @@
      "beats": 2,
      "name": "绷脚",
      "cue": "前掌下压，脚背伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5103,7 +5103,7 @@
      "beats": 2,
      "name": "勾左脚尖",
      "cue": "左脚尖上勾，右脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5114,7 +5114,7 @@
      "beats": 2,
      "name": "勾右脚尖",
      "cue": "右脚尖上勾，左脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5125,7 +5125,7 @@
      "beats": 2,
      "name": "勾左脚尖",
      "cue": "左脚尖上勾，右脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5136,7 +5136,7 @@
      "beats": 2,
      "name": "勾右脚尖",
      "cue": "右脚尖上勾，左脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5147,7 +5147,7 @@
      "beats": 2,
      "name": "勾左脚尖",
      "cue": "左脚尖上勾，右脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5158,7 +5158,7 @@
      "beats": 2,
      "name": "勾右脚尖",
      "cue": "右脚尖上勾，左脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5169,7 +5169,7 @@
      "beats": 2,
      "name": "勾左脚尖",
      "cue": "左脚尖上勾，右脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5180,7 +5180,7 @@
      "beats": 2,
      "name": "勾右脚尖",
      "cue": "右脚尖上勾，左脚绷直",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5279,7 +5279,7 @@
      "beats": 2,
      "name": "踮脚",
      "cue": "前掌着地，提起脚跟",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5290,7 +5290,7 @@
      "beats": 2,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5301,7 +5301,7 @@
      "beats": 2,
      "name": "踮脚",
      "cue": "前掌着地，提起脚跟",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5312,7 +5312,7 @@
      "beats": 2,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5334,7 +5334,7 @@
      "beats": 1,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5356,7 +5356,7 @@
      "beats": 1,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5378,7 +5378,7 @@
      "beats": 1,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5400,7 +5400,7 @@
      "beats": 1,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5411,7 +5411,7 @@
      "beats": 2,
      "name": "勾脚",
      "cue": "脚跟贴地，抬起前掌",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5422,7 +5422,7 @@
      "beats": 2,
      "name": "绷脚",
      "cue": "前掌下压，脚背伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5433,7 +5433,7 @@
      "beats": 2,
      "name": "勾脚",
      "cue": "脚跟贴地，抬起前掌",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5444,7 +5444,7 @@
      "beats": 2,
      "name": "绷脚",
      "cue": "前掌下压，脚背伸展",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5543,7 +5543,7 @@
      "beats": 2,
      "name": "踮脚",
      "cue": "前掌着地，提起脚跟",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5554,7 +5554,7 @@
      "beats": 2,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5565,7 +5565,7 @@
      "beats": 2,
      "name": "勾脚",
      "cue": "脚跟贴地，抬起前掌",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5587,7 +5587,7 @@
      "beats": 1,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5631,7 +5631,7 @@
      "beats": 1,
      "name": "落脚跟",
      "cue": "脚跟轻轻落地",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5664,7 +5664,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5675,7 +5675,7 @@
      "beats": 2,
      "name": "抬左膝",
      "cue": "左脚离地，右脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5686,7 +5686,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5697,7 +5697,7 @@
      "beats": 2,
      "name": "抬右膝",
      "cue": "右脚离地，左脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5708,7 +5708,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5719,7 +5719,7 @@
      "beats": 2,
      "name": "抬左膝",
      "cue": "左脚离地，右脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5730,7 +5730,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5741,7 +5741,7 @@
      "beats": 2,
      "name": "抬右膝",
      "cue": "右脚离地，左脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5752,7 +5752,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5763,7 +5763,7 @@
      "beats": 2,
      "name": "抬左膝",
      "cue": "左脚离地，右脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5774,7 +5774,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5785,7 +5785,7 @@
      "beats": 2,
      "name": "抬右膝",
      "cue": "右脚离地，左脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5796,7 +5796,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5807,7 +5807,7 @@
      "beats": 2,
      "name": "抬左膝",
      "cue": "左脚离地，右脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5818,7 +5818,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     },
     {
@@ -5829,7 +5829,7 @@
      "beats": 2,
      "name": "抬右膝",
      "cue": "右脚离地，左脚踩稳",
-     "kind": "move",
+     "kind": "hold",
      "handsBusy": false
     },
     {
@@ -5840,7 +5840,7 @@
      "beats": 2,
      "name": "双脚踩稳",
      "cue": "双脚放平，坐稳再动",
-     "kind": "move",
+     "kind": "reset",
      "handsBusy": false
     }
    ]

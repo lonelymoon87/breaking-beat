@@ -61,6 +61,8 @@ test('宽窄双端 · 实绘动作卡、短标签、两拍换组与保持读数'
       await draw(s.startBeat+.07)
       stats.actions++
       check($('action').textContent===s.name,s.name)
+      check(($('verb').textContent==='保持')===(s.kind==='hold'),'hold dial '+s.code)
+      check(Math.abs(parseFloat($('time').textContent)-(s.beats-.07)*c.step)<.051,'duration '+s.code)
       check(s.beats>=4?/^.{4,6}$/.test($('cue').textContent):!$('cue').textContent,'breath')
       stats.now=parseFloat(getComputedStyle($('action')).fontSize)
       stats.next=parseFloat(getComputedStyle($('next')).fontSize)

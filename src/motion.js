@@ -39,7 +39,11 @@ function pose(r,s,t){
   else if(k==='armsWideW')arm.w=1
   else if(k==='armsWide')arm.wide=1
   else if(k==='prayerPress')arm.press=1
-  else if(k.startsWith('punch')&&active)arm.punch=1
+  else if(k.startsWith('punch')&&active){
+   // A two-beat jab leaves recovery time, not a frozen extended arm.
+   arm.punch=1-ease((x-.22)/.46)
+   arm.guard=1-arm.punch
+  }
   else if(/^(elbowsIn|punch|armUp)/.test(k))arm.guard=1
   else if(s.handsBusy)arm.show=1
   else continue

@@ -478,3 +478,8 @@ h1{font-size:clamp(21px,1.85vw,26px);line-height:1.28}
 #enterSound{width:min(90%,300px);min-height:56px;background:#ceff79;color:#18132f;font-size:17px;font-weight:850;box-shadow:0 6px 28px #ceff791c;outline-offset:4px}
 #enterMuted{background:none;color:#ddd7f6;font-size:14px;min-height:48px}
 @media(prefers-reduced-motion:reduce){.orbit,#introActions{animation:none}}
+
+.cloth [data-k="skin"]{min-width:0;line-height:1.25;padding-inline:3px;text-wrap:balance}
+@media(max-width:420px){
+ .cloth [data-k="skin"]{font-size:clamp(10px,2.95vw,12px)}
+}

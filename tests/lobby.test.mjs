@@ -52,12 +52,13 @@ test('Cindy 与 James · 每拍点头、双拍歪头、肩脊微动、手低位�
   for(let j=0;j<=256;j++){
    const seconds=grid.phase+j*60/grid.bpm/32,t=(seconds-grid.phase)*grid.bpm/60
    const track=Math.floor(j/64)%4
-   m.pose({track,skin:0,suit:0,head:1,hands:1},t,{code:''},0,{home:true,motion:lobbyMotion(t,.5,track===3?1:0)})
+   // Hold the breathing phase fixed to measure only the beat-driven motion.
+   m.pose({seconds:0,track,skin:0,suit:0,head:1,hands:1},t,{code:''},0,{home:true,motion:lobbyMotion(t,.5,track===3?1:0)})
    m.group.updateMatrixWorld(true)
    const left=pos('LeftShoulder'),right=pos('RightShoulder')
    for(const side of ['Left','Right']){
     const h=pos(side+'Hand')
-    assert.ok(h.y>2.42&&h.y<2.45&&Math.abs(Math.abs(h.x)-.57)<.01&&Math.abs(h.z-.785)<.01,JSON.stringify(h))
+    assert.ok(Math.abs(h.y-2.492)<.01&&Math.abs(Math.abs(h.x)-.57)<.01&&Math.abs(h.z-.785)<.01,JSON.stringify(h))
     assert.ok(Math.abs(rotation(side+'Foot').x)<.034)
    }
    rows.push({head:rotation('Head'),width:left.distanceTo(right),spine:pos('Spine').y,shoulder:left.y})

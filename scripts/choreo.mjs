@@ -1,5 +1,5 @@
 import {brand} from '../src/brand.js'
-// Each line is a phrase. Suffix = beats per action, ! = a single sustained card.
+// Each line is a phrase. Suffix = beats per action, ! = a separate phrase for the two-beat preview.
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 const file='docs/choreo-blueprint.json'
@@ -57,6 +57,16 @@ const zones={
  liftL:'knee_L marchL circle_L_cw circle_L_ccw',liftR:'knee_R marchR circle_R_cw circle_R_ccw'
 }
 const zone=Object.fromEntries(Object.entries(zones).flatMap(([z,codes])=>codes.split(' ').map(k=>[k,z])))
+// Resets are single cues even when the rest interval lasts several beats.
+const resets=new Set('center shrug_drop close k_relax release armsRest elbowsIn lower plantFeet'.split(' '))
+function movementKind(code,beats){
+ if(code==='sit')return 'rest'
+ if(resets.has(code))return 'reset'
+ if(code==='inhale'||code==='exhale')return 'breath'
+ if(code==='roll_back'||code.startsWith('punch'))return 'pulse'
+ // Foot circles and wrist rolls maintain a raised limb throughout the rotation.
+ return beats>=2?'hold':'move'
+}
 const routines=[]
 const repeat=(n,phrase)=>Array(n).fill(phrase).join(' ')
 function song(style,tags,...phrases){
@@ -64,12 +74,12 @@ function song(style,tags,...phrases){
  const chartBeats=Math.round((duration-phase)*bpm/60)-6,segments=[]
  let startBeat=0
  for(const [phrase,line] of phrases.entries())for(const token of line.split(/\s+/)){
-  const [,code,n,hold]=token.match(/^(\w+?)(\d+)?(!?)$/)
+  const [,code,n,separate]=token.match(/^(\w+?)(\d+)?(!?)$/)
   const beats=Number(n||1)
   const [name,cue]=cues[code].split(' ')
   assert.ok(zone[code],code)
-  const kind=hold?'hold':code==='sit'?'rest':/roll|circle|wrist(Roll|Reverse)/.test(code)?'pulse':'move'
-  segments.push({code,zone:code==='sit'?({arms:'lap',ankle:'planted'}[id]||'neutral'):zone[code],phrase:hold||tier==='slow'?startBeat+1000:phrase,...(code==='roll_back'?{cycle:[4,2,1][i]}:{}),startBeat,beats,name,cue,kind,
+  const kind=movementKind(code,beats)
+  segments.push({code,zone:code==='sit'?({arms:'lap',ankle:'planted'}[id]||'neutral'):zone[code],phrase:separate||tier==='slow'?startBeat+1000:phrase,...(code==='roll_back'?{cycle:[4,2,1][i]}:{}),startBeat,beats,name,cue,kind,
    handsBusy:/^(openHand|hookFist|fullFist|flatFist|tableHand|turnHand|altHand|wrist|prayerPress)/.test(code)})
   startBeat+=beats
  }

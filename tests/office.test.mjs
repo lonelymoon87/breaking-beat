@@ -55,7 +55,10 @@ test('正式品牌 · 三端文案、安装器、许可、商店图片及沙箱�
  assert.match(manifest.cover.alt,/Cindy/)
  assert.match(manifest.screenshots.find(s=>s.path.endsWith('shot-home.jpg')).alt,/Cindy/)
  assert.match(manifest.screenshots.find(s=>s.path.endsWith('shot-rhythm.jpg')).alt,/James/)
- assert.equal(manifest.name,brand.enName+' · '+brand.zhName)
+ assert.doesNotMatch(JSON.stringify(manifest),/\p{Script=Han}/u)
+ assert.equal(manifest.name,'Breaking Beat')
+ assert.equal(manifest.description,'Break bad posture. Hit the beat. Quick 3D desk workouts to the beat while your agents work. Stretch your neck, arms, core, and legs right from your chair.')
+ assert.equal(Object.hasOwn(manifest.contributes.panels[0],'whenHidden'),false)
  assert.equal(manifest.id,'breaking-beat');assert.equal(manifest.version,brand.version)
  // The Orca indexer must only find the published plugin directory.
  assert.equal(fs.readdirSync('src',{recursive:true}).some(name=>name.split('/').pop()==='orca-plugin.json'),false)

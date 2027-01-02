@@ -1,4 +1,4 @@
-import {t as tr,english,setLanguage,systemLanguage,action,summaries} from './locale.js'
+import {t as tr,english,artStyles,setLanguage,systemLanguage,action,summaries} from './locale.js'
 import {OUTFITS,ACCESSORIES,STUDIOS,TRACKS,TRACK_GROUPS,selectedId,available} from './catalog.js'
 import {brand,coaches} from './brand.js'
 import {observeAgents} from './agents.js'
@@ -150,7 +150,7 @@ function stylePanel(){
  const studios=STUDIOS.filter(available)
  const accessory=a=>'<div>'+label(catalogLabel(a))+choices(a.key,a.options.map(pair=>tr(...pair)))+'</div>'
  return drawer(tr('装扮','Style')+' · '+coaches[p.male].name)+
-  label(tr('画风','Art style'))+choices('skin',[tr('赛璐璐','Cel shading'),tr('霓虹剪影','Neon')])+
+  label(tr('画风','Art style'))+choices('skin',artStyles.map(pair=>tr(...pair)))+
   label(tr('服装','Outfits'))+'<div class="grid">'+OUTFITS.filter(available).map(o=>
    '<button data-k="suit" value="'+o.id+'" class="'+(p.suit===o.id?'active':'')+'"><i class="swatch" style="background:linear-gradient(125deg,'+o.colors+')"></i>'+catalogLabel(o)+'</button>'
   ).join('')+'</div><div class="accessories">'+ACCESSORIES.filter(available).map(accessory).join('')+'</div>'+
@@ -263,10 +263,10 @@ function render(next=view){
  }else if(view==='practice'||view==='pause'){
   const choose=paused?.i??0
   content='<h2>'+(paused?tr('已暂停 · ','Paused · ')+action(paused):p.game?tr('操作说明','How to play'):tr('选择练习段落','Practice a section'))+'</h2>'+preview()+
-   (p.game?'<p class="metric">'+tr('方向键或 WASD 对应箭头，● 按空格。也可轻点打击垫。长条按住，看到「松」再松手。按错、提前松手或连续空敲两次都会断连。攒满 12 格 PERFECT 能量即可进入 FEVER。','Use the arrow keys or WASD and press Space for ●. On mobile, tap the pads. Hold long notes until you see Release. A wrong key, an early release or two stray taps in a row break your combo. Each PERFECT fills one of 12 bars. Fill them all for FEVER!')+'</p>':label(tr('选个动作 · 两拍后开始','Pick a move · 2-beat count-in'))+'<select id="pick">'+routine().segments.map((s,i)=>`<option value="${i}" ${choose===i?'selected':''}>${tr((s.startBeat+1)+' 拍','Beat '+(s.startBeat+1))}　${action(s)}</option>`).join('')+'</select>')+
+   (p.game?'<p class="metric">'+tr('方向键或 WASD 对应箭头，● 按空格。也可轻点打击垫。长条按到尾标过线再松手。下一块同拍时，松开再按。按错、提前松手或连续空敲两次都会断连。攒满 12 格 PERFECT 能量即可进入 FEVER。','Use the arrow keys or WASD and press Space for ●. On mobile, tap the pads. Release at the end marker. If another block starts there, release and press on that beat. A wrong key, an early release or two stray taps in a row break your combo. Each PERFECT fills one of 12 bars. Fill them all for FEVER!')+'</p>':label(tr('选个动作 · 两拍后开始','Pick a move · 2-beat count-in'))+'<select id="pick">'+routine().segments.map((s,i)=>`<option value="${i}" ${choose===i?'selected':''}>${tr((s.startBeat+1)+' 拍','Beat '+(s.startBeat+1))}　${action(s)}</option>`).join('')+'</select>')+
    '<div class="links">'+(!p.game?btn('loop',tr('循环所选段','Loop'))+btn('repeat',tr('重练本段','Practice')):btn('restart',tr('整首重开','Restart')))+'</div><br>'+btn('resume',paused?tr('继续','Resume'):tr('返回','Back'),'primary')+(paused?'<div class="links">'+btn('home',tr('退出本局','Exit'))+'</div>':'')
  }else if(view==='play'){
-  content=`<div class="status"><div class="split"><span>${names[p.track]} · ${songTitle(info().id)}</span><em id="percent"></em></div><div class="strip">${c.segments.map(s=>`<i style="flex:${s.duration};--col:${{move:'#ac97ff',rest:'#7de6dd',hold:'#d3ff6b',pulse:'#ffae79'}[s.kind]}"></i>`).join('')}</div><small id="counter"></small></div>
+  content=`<div class="status"><div class="split"><span>${names[p.track]} · ${songTitle(info().id)}</span><em id="percent"></em></div><div class="strip">${c.segments.map(s=>`<i style="flex:${s.duration};--col:${{move:'#ac97ff',reset:'#a1b4e9',breath:'#68cbe8',rest:'#7de6dd',hold:'#d3ff6b',pulse:'#ffae79'}[s.kind]}"></i>`).join('')}</div><small id="counter"></small></div>
    <div id="pulse"><span>${tr('节拍','BEAT')}</span><b id="number"></b><div id="dots"><i></i><i></i><i></i><i></i></div></div>
    <div id="detail" hidden><canvas></canvas><strong></strong></div>
    <div id="count" hidden></div>
@@ -321,6 +321,7 @@ async function start(from=-1,cycling=-1,reuse=false){
  try{
   c=chart(routine(),info(),p.game)
   const buffer=await sound.prepare(c)
+  if(!reuse&&from>=0)c.notes=c.notes.filter(n=>n.s.i>=from&&(cycling<0||n.s.i===cycling))
   if(!reuse){wholeRound=from<0&&cycling<0;round=new Round(c);round.feedback=feedback;actual=0;completed=new Map()}
   else{c.notes=round.c.notes;round.c=c;round.last=null}
   paused=null;loop=cycling
@@ -561,7 +562,12 @@ function hud(t){
  const tail=t>=c.end
  text('percent',Math.floor(100*pct)+'%');text('counter',(loop>=0?tr('循环练习　','Loop · '):'')+Math.floor(Math.min(c.end-c.start,Math.max(0,t-c.start)))+' / '+Math.round(c.end-c.start)+tr(' 秒　 ·　','s · ')+Math.round(c.info.bpm)+' BPM')
  text('action',tail?tr('慢慢放松','Cool down'):action(s))
- text('verb',pre?tr('倒数','Ready'):s.kind==='hold'?tr('保持','Hold'):s.kind==='rest'?tr('放松','Relax'):tr('跟做','Move'))
+ const pending=c.notes[round.index]
+ const hold=s.kind==='hold'&&(!c.game||round.held?.note.s.i===s.i||pending?.s.i===s.i&&pending.type==='hold')
+ const verb=pre?tr('倒数','Ready'):tail?tr('放松','Relax'):
+  hold?(c.game?tr('按住','Hold'):tr('保持','Hold')):
+  s.kind==='breath'?tr('呼吸','Breathe'):s.kind==='rest'||s.kind==='reset'?tr('放松','Relax'):tr('跟做','Move')
+ text('verb',verb)
  text('time',pre?Math.min(selection<0||c.game?4:2,Math.ceil(left/c.step)):display(left)+'s')
  $('dial').style.setProperty('--fill',clamp(left/(pre?c.step*(selection<0||c.game?4:2):s.duration))*100+'%')
  text('cue',!pre&&!tail&&s.beats>=4?(s.code==='inhale'?tr('缓缓吸气','Breathe in'):s.code==='exhale'||s.code==='shrug_drop'?tr('缓缓呼气','Breathe out'):s.code==='k_hold'?tr('持续呼吸','Keep breathing'):tr('自然呼吸','Breathe easy')):'')
@@ -644,7 +650,7 @@ function frame(ms){
  q.bins=waiting.bins
  const elapsed=(ms-focusAt)/1000
  q.focus=view==='home'&&Number.isFinite(elapsed)&&elapsed>=0
- q.ms=ms;q.beat=beat
+ q.ms=ms;q.beat=beat;q.fever=playing&&round?.fever===12
  const ready=q.focus?ease(elapsed/.5)*(1-ease((elapsed-.55)/.82)):0
  // Practice can enter any segment. Fade into its initial pose during the final count.
  const first=playing?(sessionStart-c.start)/c.step:0
@@ -713,7 +719,14 @@ async function init(){
    if(!available(coaches[p.male]))p.male=coaches.findIndex(available)
    if(saved.halo==null)p.halo=1
    for(const k of ['looks','tracksBySlot','quests','unlocks'])if(!p[k]||Array.isArray(p[k]))p[k]={}
-   const migrated=migrate(p,saved)
+   let migrated=migrate(p,saved)
+   // Keep stable numeric ids, including per-coach looks from earlier saves.
+   for(const look of [p,...Object.values(p.looks)]){
+    if(!look||typeof look!=='object')continue
+    for(const [key,list] of [['skin',artStyles],['suit',OUTFITS]]){
+     if(!Number.isInteger(look[key])||!list[look[key]]){look[key]=0;migrated=true}
+    }
+   }
    storageReady=true
    if(migrated||!saved.tracksBySlot||!saved.quests||!saved.unlocks||saved.male!==p.male||Object.keys(saved).some(k=>!Object.hasOwn(p,k)))save()
   }else storageReady=true

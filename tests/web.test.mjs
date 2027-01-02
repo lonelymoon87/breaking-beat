@@ -13,7 +13,7 @@ test('HTML5 package uses relative media, without external links',()=>{
  assert.doesNotMatch(html,/@lonelymoon87|github\.com\/lonelymoon87|beat\.lonelymoon\.app|href="https?:|property="og:|name="twitter:/)
  const assets=JSON.parse(html.match(/const ASSETS=(\{.*?\});/)[1])
  assert.equal(assets.site,false)
- for(const name of [...assets.songs,...assets.portraits,...assets.images,assets.lobby])assert.match(name,/^\.\//)
+ for(const name of [...assets.models,...assets.songs,...assets.portraits,...assets.images,assets.lobby])assert.match(name,/^\.\//)
 })
 
 async function openWeb(t,portal=false){

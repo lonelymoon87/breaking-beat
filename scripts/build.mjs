@@ -68,9 +68,12 @@ for(const file of files){
  fs.copyFileSync('assets/'+file,web+'/audio/'+file)
  fs.rmSync(web+'/'+file,{force:true})
 }
+// Binary web models keep both coaches in the first-load budget without base64 overhead.
+const models=coaches.map(({modelKey})=>modelKey+'.glb')
+for(const file of models)fs.copyFileSync('assets/'+file,web+'/'+file)
 const portraits=coaches.map(({modelKey})=>'coach-'+modelKey+'.webp')
 for(const file of [...backgrounds,...portraits,'lobby-bgm.mp3'])fs.copyFileSync('assets/'+file,web+'/'+file)
-fs.writeFileSync(web+'/index.html',html({web:true,site:{author:'@lonelymoon87'},portraits,models:shared.models,images:backgrounds,songs:files.map(f=>'audio/'+f),lobby:'lobby-bgm.mp3'}))
+fs.writeFileSync(web+'/index.html',html({web:true,site:{author:'@lonelymoon87'},portraits,models,images:backgrounds,songs:files.map(f=>'audio/'+f),lobby:'lobby-bgm.mp3'}))
 if(!webOnly){
  fs.copyFileSync('LICENSE',dir+'/LICENSE')
  // A patch release can reuse the approved screenshots instead of resampling animation frames.

@@ -8,10 +8,10 @@ export const COACHES=released([
  {name:'James',modelKey:'alto',defaultOutfit:0,bioZh:'鼓点利落，带你踩准每一拍。',bioEn:'Sharp moves. Crisp beats. Let’s go!'}
 ])
 export const OUTFITS=released([
- {zh:'电光紫',en:'Electric Violet',colors:'#8059ff,#60fcea'},
- {zh:'珊瑚日落',en:'Coral Sunset',colors:'#fc644c,#fff2c4'},
- {zh:'薄荷绿',en:'Fresh Mint',colors:'#659d83,#f3e9d9'},
- {zh:'午夜黑金',en:'Midnight Gold',colors:'#13142a,#ffca35'}
+ {zh:'活力运动',en:'Sporty Fit',colors:'#ff593e,#12b6a7'},
+ {zh:'街头卫衣',en:'Street Hoodie',colors:'#6535df,#46eee3'},
+ {zh:'网球学院',en:'Tennis Club',colors:'#116454,#fff8e1'},
+ {zh:'赛博夹克',en:'Cyber Jacket',colors:'#25253c,#ffc058'}
 ])
 export const ACCESSORIES=released([
  {key:'head',zh:'头饰',en:'Headwear',options:[['无','None'],['运动耳机','Headphones'],['赛博目镜','Visor'],['运动发带','Headband']]},

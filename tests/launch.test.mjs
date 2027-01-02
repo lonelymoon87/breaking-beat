@@ -132,7 +132,7 @@ test('五键判定 · 左右方向块、键盘、精准点击、窗口边界、�
   const skip=c.notes.slice(round.index).find(n=>n.dir===-1).s.name
   let count=0
   for(const n of c.notes.slice(round.index)){
-   if(n.s.name===skip&&count<3){count++;round.tick(n.t+.21)}
+   if(n.type!=='end'&&n.s.name===skip&&count<3){count++;round.tick(n.t+.21)}
    else round.input(n.t+(round.index%7===0?.11:0),n.type!=='end',n.key)
   }
   return skip
@@ -194,7 +194,7 @@ async function overflow(p){
  }).map(el=>el.id||el.className||el.tagName))
 }
 async function webServer(requests){
- const mime={html:'text/html',mp3:'audio/mpeg',webp:'image/webp',png:'image/png',webmanifest:'application/manifest+json'}
+ const mime={glb:'model/gltf-binary',html:'text/html',mp3:'audio/mpeg',webp:'image/webp',png:'image/png',webmanifest:'application/manifest+json'}
  const server=http.createServer((req,res)=>{
   const file=req.url.slice(1)
   if(!/^(?:audio\/)?[\w.-]+$/.test(file)||!fs.existsSync('release/web/'+file)){res.writeHead(404).end();return}
@@ -247,6 +247,8 @@ test('静态 Web · 首屏流量、单曲按需加载、手机与桌面帧率和
    const homeFPS=await fps(p),first=requests.slice(),bytes=first.reduce((n,r)=>n+r.bytes,0)
    const transfer=await p.evaluate(()=>[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].reduce((n,r)=>n+r.transferSize,0))
    assert.ok(transfer>0&&transfer<3000000&&bytes<3000000)
+   assert.ok(await p.evaluate(()=>!!beat.probe()?.bones))
+   assert.deepEqual(first.map(r=>r.file).filter(n=>n.endsWith('.glb')).sort(),['alto.glb','luna.glb'])
    assert.deepEqual(first.map(r=>r.file).filter(n=>n.endsWith('.mp3')),['lobby-bgm.mp3'])
    assert.deepEqual(await overflow(p),[])
    if(proof)shots.push(await p.screenshot())
